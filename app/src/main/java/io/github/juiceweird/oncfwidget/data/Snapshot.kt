@@ -1,0 +1,116 @@
+package io.github.juiceweird.oncfwidget.data
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+enum class FetchState { OK, ERROR }
+
+/** One rendered line of the widget list: a train, a "Tomorrow" divider, or a placeholder message. */
+data class DepartureItem(
+    val kind: String = KIND_DEPARTURE,
+    val train: String = "",
+    val brand: String = "",
+    val gamme: String = "",
+    val scheduledMs: Long = 0L,
+    val expectedMs: Long = 0L,
+    val delayed: Boolean = false,
+    val delayMinutes: Int = 0,
+    val delayLevel: Int = 0,
+    val scheduledText: String = "",
+    val expectedText: String = "",
+    val delayLine: String = "",
+    val dividerText: String = "",
+) {
+    val isDivider: Boolean get() = kind == KIND_DIVIDER
+
+    companion object {
+        const val KIND_DEPARTURE = "departure"
+        const val KIND_DIVIDER = "divider"
+        const val KIND_MESSAGE = "message"
+
+        /** A placeholder row carrying only [dividerText] as its message. */
+        fun message(text: String): DepartureItem = DepartureItem(kind = KIND_MESSAGE, dividerText = text)
+    }
+}
+
+/**
+ * The last fetch for one widget, persisted so it renders offline.
+ * [origin]/[dest] record which direction the [items] belong to; a failed refresh keeps the old
+ * items only when the widget is still showing the same direction.
+ */
+data class Snapshot(
+    val state: FetchState = FetchState.OK,
+    val fetchedAtMs: Long = 0L,
+    val items: List<DepartureItem> = emptyList(),
+    val message: String? = null,
+    val origin: String = "",
+    val dest: String = "",
+) {
+    /** The departure the "5 minutes after it should have left" re-check is based on. */
+    val nextExpectedMs: Long? get() = items.firstOrNull { !it.isDivider && it.kind == DepartureItem.KIND_DEPARTURE }?.expectedMs
+}
+
+object SnapshotJson {
+    fun toJson(s: Snapshot): String = JSONObject().apply {
+        put("state", s.state.name)
+        put("fetchedAtMs", s.fetchedAtMs)
+        put("origin", s.origin)
+        put("dest", s.dest)
+        if (s.message != null) put("message", s.message)
+        put("items", JSONArray().apply {
+            s.items.forEach { i ->
+                put(JSONObject().apply {
+                    put("kind", i.kind)
+                    put("train", i.train)
+                    put("brand", i.brand)
+                    put("gamme", i.gamme)
+                    put("scheduledMs", i.scheduledMs)
+                    put("expectedMs", i.expectedMs)
+                    put("delayed", i.delayed)
+                    put("delayMinutes", i.delayMinutes)
+                    put("delayLevel", i.delayLevel)
+                    put("scheduledText", i.scheduledText)
+                    put("expectedText", i.expectedText)
+                    put("delayLine", i.delayLine)
+                    put("dividerText", i.dividerText)
+                })
+            }
+        })
+    }.toString()
+
+    fun fromJson(text: String): Snapshot? = try {
+        val o = JSONObject(text)
+        val arr = o.optJSONArray("items") ?: JSONArray()
+        val items = ArrayList<DepartureItem>(arr.length())
+        for (i in 0 until arr.length()) {
+            val j = arr.optJSONObject(i) ?: continue
+            items.add(
+                DepartureItem(
+                    kind = j.optString("kind", DepartureItem.KIND_DEPARTURE),
+                    train = j.optString("train"),
+                    brand = j.optString("brand"),
+                    gamme = j.optString("gamme"),
+                    scheduledMs = j.optLong("scheduledMs"),
+                    expectedMs = j.optLong("expectedMs"),
+                    delayed = j.optBoolean("delayed"),
+                    delayMinutes = j.optInt("delayMinutes"),
+                    delayLevel = j.optInt("delayLevel"),
+                    scheduledText = j.optString("scheduledText"),
+                    expectedText = j.optString("expectedText"),
+                    delayLine = j.optString("delayLine"),
+                    dividerText = j.optString("dividerText"),
+                )
+            )
+        }
+        Snapshot(
+            state = runCatching { FetchState.valueOf(o.optString("state", "OK")) }.getOrDefault(FetchState.OK),
+            fetchedAtMs = o.optLong("fetchedAtMs"),
+            items = items,
+            message = if (o.has("message") && !o.isNull("message")) o.optString("message") else null,
+            origin = o.optString("origin"),
+            dest = o.optString("dest"),
+        )
+    } catch (e: Exception) {
+        null
+    }
+}

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ONCF Widget</string>
+    <string name="widget_description">Live train times with real ONCF delays</string>
+
+    <!-- Widget -->
+    <string name="default_origin">Kenitra</string>
+    <string name="default_dest">Sale</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_swap">Swap direction</string>
+    <string name="action_settings">Widget settings</string>
+    <string name="countdown_format">in %s</string>
+    <string name="status_loading">Loading…</string>
+    <string name="status_refreshing">Refreshing…</string>
+    <string name="status_updated">Updated %1$s</string>
+    <string name="status_offline">Update failed · updated %1$s</string>
+    <string name="status_error">Couldn\'t reach ONCF</string>
+    <string name="empty_loading">Loading trains…</string>
+    <string name="empty_error">Couldn\'t reach ONCF · tap refresh to retry</string>
+    <string name="empty_none">No direct trains today or tomorrow</string>
+    <string name="divider_tomorrow">Tomorrow</string>
+
+    <!-- Main screen -->
+    <string name="main_intro">Live train times with real ONCF delays, right on your home screen. Direct trains only.</string>
+    <string name="action_add_widget">Add widget to home screen</string>
+    <string name="main_pin_hint">Your launcher can\'t place widgets from here: long-press the home screen → Widgets → ONCF Widget.</string>
+    <string name="main_your_widgets">YOUR WIDGETS</string>
+    <string name="main_no_widgets">No widgets placed yet. Add one above and it will show Kénitra → Salé Ville straight away.</string>
+    <string name="main_footer">Widgets only refresh when you tap the refresh icon, plus one silent check 5 minutes after the next train\'s expected departure. The swap button flips the direction instantly.</string>
+    <string name="toast_pin_prompt">Confirm the prompt to place the widget</string>
+    <string name="toast_pin_failed">Couldn\'t open the pin prompt</string>
+    <string name="toast_pin_unsupported">Long-press your home screen → Widgets → ONCF Widget</string>
+    <string name="toast_refreshing">Refreshing…</string>
+    <string name="card_route">%1$s → %2$s</string>
+    <string name="card_next">Next train %1$s</string>
+    <string name="card_next_delayed">Next train %1$s · +%2$d min</string>
+    <string name="card_none">No direct trains in the next day</string>
+    <string name="card_loading">Waiting for the first refresh…</string>
+    <string name="card_updated">Updated %1$s</string>
+    <string name="card_updated_auto">Updated %1$s · auto-check %2$s</string>
+    <string name="card_auto">Auto-check %1$s</string>
+    <string name="card_never">Not fetched yet</string>
+    <string name="card_edit">Edit</string>
+
+    <!-- Widget settings -->
+    <string name="config_title">Widget settings</string>
+    <string name="config_route_label">ROUTE</string>
+    <string name="config_from">FROM</string>
+    <string name="config_to">TO</string>
+    <string name="config_swap">Swap direction</string>
+    <string name="config_brands_label">TRAIN TYPES</string>
+    <string name="brand_tnr">TNR</string>
+    <string name="brand_atlas">Al Atlas</string>
+    <string name="brand_boraq">Al Boraq</string>
+    <string name="config_save">Save</string>
+    <string name="config_note_refresh">The widget refreshes when you tap the refresh icon, plus one silent check 5 minutes after the next train\'s expected departure — that\'s when ONCF often posts a delay that wasn\'t announced at departure time.</string>
+    <string name="config_note_filter">Direct trains only. Other train types ONCF may return on some routes are always shown.</string>
+    <string name="error_same_station">Pick two different stations</string>
+    <string name="error_no_brand">Keep at least one train type selected</string>
+    <string name="toast_widget_gone">This widget is no longer on the home screen</string>
+
+    <!-- Station picker -->
+    <string name="pick_origin_title">Choose departure station</string>
+    <string name="pick_dest_title">Choose arrival station</string>
+    <string name="pick_default_title">Choose station</string>
+    <string name="pick_search_hint">Search station or city</string>
+    <string name="pick_no_results">No station matches “%1$s”</string>
+</resources>

@@ -1,0 +1,7 @@
+# Keep shell scripts LF on every platform; Gradle wrapper scripts break with CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.p12 binary
+*.png binary
+*.webp binary
