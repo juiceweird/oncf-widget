@@ -2,6 +2,7 @@ package io.github.juiceweird.oncfwidget.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -22,6 +23,8 @@ import io.github.juiceweird.oncfwidget.data.ScheduleParser
 import io.github.juiceweird.oncfwidget.data.Snapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -90,13 +93,18 @@ class RefreshWorker(appContext: Context, params: WorkerParameters) : CoroutineWo
         store.saveSnapshot(widgetId, snapshot)
         WidgetViews.update(context, widgetId, config, snapshot, refreshing = false)
         RecheckScheduler.schedule(context, widgetId, snapshot.nextExpectedMs)
+        // Lets the app's own widget list pick up the new snapshot right away.
+        context.sendBroadcast(Intent(ACTION_UPDATED).setPackage(context.packageName))
         return Result.success()
     }
 
-    private fun fetchPlan(api: OncfApi, config: WidgetConfig, now: Long): List<DepartureItem> {
+    private suspend fun fetchPlan(api: OncfApi, config: WidgetConfig, now: Long): List<DepartureItem> = coroutineScope {
         val today = Instant.ofEpochMilli(now).atZone(MOROCCO).toLocalDate()
-        val legsToday = directLegs(api, config, today)
-        val board = BoardParser.parse(api.departingTrains(config.origin))
+        // The timetable and the live board do not depend on each other: fetch both at once.
+        val legsDeferred = async { directLegs(api, config, today) }
+        val boardDeferred = async { BoardParser.parse(api.departingTrains(config.origin)) }
+        val legsToday = legsDeferred.await()
+        val board = boardDeferred.await()
         var items = DeparturePlanner.plan(
             nowMs = now,
             zone = MOROCCO,
@@ -118,10 +126,10 @@ class RefreshWorker(appContext: Context, params: WorkerParameters) : CoroutineWo
                 allowed = config.brands,
             )
         }
-        return items
+        items
     }
 
-    private fun directLegs(api: OncfApi, config: WidgetConfig, date: LocalDate): List<Leg> =
+    private suspend fun directLegs(api: OncfApi, config: WidgetConfig, date: LocalDate): List<Leg> =
         ScheduleParser.parseLegs(api.schedule(config.origin, config.dest, date), config.origin, config.dest)
 
     private fun describeError(e: Throwable): String = when (e) {
@@ -133,6 +141,7 @@ class RefreshWorker(appContext: Context, params: WorkerParameters) : CoroutineWo
     companion object {
         const val KEY_WIDGET_ID = "widgetId"
         const val TAG = "oncf-refresh"
+        const val ACTION_UPDATED = "io.github.juiceweird.oncfwidget.action.UPDATED"
 
         fun workName(widgetId: Int): String = "oncf-refresh-$widgetId"
 

@@ -14,8 +14,8 @@ class StationCatalog(private val stations: List<Station>) {
     data class Station(val code: String, val fr: String, val en: String, val ar: String) {
         val rawName: String get() = en.ifBlank { fr }.ifBlank { ar }
 
-        /** Human-friendly label, e.g. "Casa Voyageurs". */
-        val label: String get() = prettify(rawName)
+        /** Human-friendly label, e.g. "Casa Voyageurs". Computed once per station. */
+        val label: String = prettify(rawName)
 
         internal val searchKey: String = normalize("$fr $en $ar")
     }

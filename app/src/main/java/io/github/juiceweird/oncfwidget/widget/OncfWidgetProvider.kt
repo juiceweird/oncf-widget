@@ -16,10 +16,15 @@ class OncfWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val store = WidgetStore(context)
         for (widgetId in appWidgetIds) {
-            val config = store.config(widgetId) ?: WidgetConfig.DEFAULT.also { store.saveConfig(widgetId, it) }
+            val existing = store.config(widgetId)
+            val config = existing ?: WidgetConfig.DEFAULT.also { store.saveConfig(widgetId, it) }
             val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
             WidgetViews.update(context, widgetId, config, snapshot)
-            RefreshWorker.enqueue(context, widgetId)
+            // Only a widget that has just been placed gets an automatic first fetch. Every later
+            // onUpdate broadcast (launcher restart, reboot, app update, and even WorkManager
+            // enabling its own receiver after each job) just repaints the stored snapshot:
+            // network refreshes happen on tap or through the single 5-minute alarm.
+            if (existing == null) RefreshWorker.enqueue(context, widgetId)
         }
     }
 

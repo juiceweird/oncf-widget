@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import io.github.juiceweird.oncfwidget.R
@@ -80,11 +81,16 @@ object WidgetViews {
         return views
     }
 
+    /**
+     * Unique per build so the launcher never reuses a cached list adapter from an earlier
+     * snapshot: some launchers keep the old adapter (with the old rows) when the widget was
+     * updated in the background and only repaint it when you return to the home screen.
+     */
     fun adapterIntent(context: Context, widgetId: Int): Intent =
         Intent(context, TrainListService::class.java).apply {
             action = TrainListService.ACTION_LIST
-            // Unique data per widget so two widgets never share one adapter intent.
-            data = Uri.parse("oncfwidget://train-list/$widgetId")
+            // Unique data per widget and update so adapters are never shared or reused.
+            data = Uri.parse("oncfwidget://train-list/$widgetId/${SystemClock.elapsedRealtimeNanos()}")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
         }
 

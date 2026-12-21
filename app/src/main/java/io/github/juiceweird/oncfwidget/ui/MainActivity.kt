@@ -1,15 +1,17 @@
 package io.github.juiceweird.oncfwidget.ui
 
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.DepartureItem
@@ -31,8 +33,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var store: WidgetStore
     private lateinit var widgetsContainer: LinearLayout
     private lateinit var noWidgets: TextView
-    private val handler = Handler(Looper.getMainLooper())
-    private val rerender = Runnable { if (!isFinishing && !isDestroyed) renderWidgets() }
+
+    /** Re-renders the cards as soon as a background refresh finishes while this screen is open. */
+    private val refreshDone = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == RefreshWorker.ACTION_UPDATED) renderWidgets()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,9 +60,19 @@ class MainActivity : AppCompatActivity() {
         renderWidgets()
     }
 
-    override fun onDestroy() {
-        handler.removeCallbacks(rerender)
-        super.onDestroy()
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(
+            this,
+            refreshDone,
+            IntentFilter(RefreshWorker.ACTION_UPDATED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    override fun onStop() {
+        unregisterReceiver(refreshDone)
+        super.onStop()
     }
 
     private fun addWidget() {
@@ -87,11 +104,14 @@ class MainActivity : AppCompatActivity() {
             val next = snapshot?.items?.firstOrNull {
                 !it.isDivider && it.kind == DepartureItem.KIND_DEPARTURE
             }
+            // A placeholder snapshot (after a swap or route change) has no fetch time yet.
+            val loading = snapshot == null ||
+                (snapshot.fetchedAtMs == 0L && snapshot.state != FetchState.ERROR)
             card.findViewById<TextView>(R.id.widget_next).text = when {
-                snapshot == null -> getString(R.string.card_loading)
+                loading -> getString(R.string.card_loading)
                 next != null && next.delayed -> getString(R.string.card_next_delayed, next.expectedText, next.delayMinutes)
                 next != null -> getString(R.string.card_next, next.expectedText)
-                snapshot.state == FetchState.ERROR -> getString(R.string.status_error)
+                snapshot?.state == FetchState.ERROR -> getString(R.string.status_error)
                 else -> getString(R.string.card_none)
             }
 
@@ -126,7 +146,5 @@ class MainActivity : AppCompatActivity() {
         WidgetViews.update(this, widgetId, config, snapshot, refreshing = true)
         RefreshWorker.enqueue(this, widgetId)
         Toast.makeText(this, R.string.toast_refreshing, Toast.LENGTH_SHORT).show()
-        handler.removeCallbacks(rerender)
-        handler.postDelayed(rerender, 3_000)
     }
 }

@@ -84,7 +84,7 @@
                 android:maxLines="1"
                 android:text="@string/status_loading"
                 android:textColor="@color/text_secondary"
-                android:textSize="10sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <ImageButton
