@@ -26,7 +26,8 @@ class StationCatalogTest {
     @Test
     fun `duplicate codes are ignored`() {
         assertEquals(7, catalog.all().size)
-        assertEquals("Kenitra", catalog.label("250"))
+        assertEquals("Kénitra", catalog.label("250"))
+        assertEquals("Salé Ville", catalog.label("237"))
         assertNull(catalog.station("000"))
     }
 
@@ -65,11 +66,14 @@ class StationCatalogTest {
 
     @Test
     fun `labels are prettified oncf shouting`() {
-        assertEquals("Kenitra", StationCatalog.prettify("KENITRA"))
+        assertEquals("Kénitra", StationCatalog.prettify("KENITRA"))
+        assertEquals("Fès", StationCatalog.prettify("FES"))
+        assertEquals("Meknès", StationCatalog.prettify("MEKNES"))
+        assertEquals("Salé Tabriquet", StationCatalog.prettify("SALE TABRIQUET"))
         assertEquals("Casa Voyageurs", StationCatalog.prettify("CASA VOYAGEURS"))
-        assertEquals("Aeroport Med V", StationCatalog.prettify("AEROPORT Med V"))
+        assertEquals("Aéroport Med V", StationCatalog.prettify("AEROPORT Med V"))
         assertEquals("Agadir (Supratours)", StationCatalog.prettify("AGADIR  (SUPRAT.)"))
-        assertEquals("Kenitra", catalog.label("250"))
+        assertEquals("Kénitra", catalog.label("250"))
         assertEquals("999", catalog.label("999"))
     }
 }

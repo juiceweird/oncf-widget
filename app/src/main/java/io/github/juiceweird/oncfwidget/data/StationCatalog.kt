@@ -14,8 +14,8 @@ class StationCatalog(private val stations: List<Station>) {
     data class Station(val code: String, val fr: String, val en: String, val ar: String) {
         val rawName: String get() = en.ifBlank { fr }.ifBlank { ar }
 
-        /** Human-friendly label, e.g. "Casa Voyageurs". Computed once per station. */
-        val label: String = prettify(rawName)
+        /** Human-friendly label, e.g. "Casa Voyageurs" or "Salé Ville". Computed once per station. */
+        val label: String = LABEL_BY_CODE[code] ?: prettify(rawName)
 
         internal val searchKey: String = normalize("$fr $en $ar")
     }
@@ -34,6 +34,20 @@ class StationCatalog(private val stations: List<Station>) {
     }
 
     companion object {
+        /** The main Salé station is known as Salé Ville; ONCF only stores "SALE". */
+        private val LABEL_BY_CODE = mapOf("237" to "Salé Ville")
+
+        /** French accents for station words ONCF only ships in ASCII capitals. */
+        private val ACCENTED_WORDS = mapOf(
+            "AEROPORT" to "Aéroport",
+            "BENI" to "Béni",
+            "FES" to "Fès",
+            "KENITRA" to "Kénitra",
+            "MEKNES" to "Meknès",
+            "SALE" to "Salé",
+            "TETOUAN" to "Tétouan",
+        )
+
         @Volatile
         private var cached: StationCatalog? = null
 
@@ -69,7 +83,7 @@ class StationCatalog(private val stations: List<Station>) {
         }
 
         /**
-         * "KENITRA" -> "Kenitra", "CASA VOYAGEURS" -> "Casa Voyageurs", "AEROPORT Med V" -> "Aeroport Med V".
+         * "KENITRA" -> "Kénitra", "CASA VOYAGEURS" -> "Casa Voyageurs", "AEROPORT Med V" -> "Aéroport Med V".
          * Words that already carry their own mixed casing are left alone.
          */
         fun prettify(name: String): String =
@@ -82,6 +96,7 @@ class StationCatalog(private val stations: List<Station>) {
             }.replace("(Suprat.)", "(Supratours)")
 
         private fun titleWord(word: String): String {
+            ACCENTED_WORDS[word.uppercase(Locale.ROOT)]?.let { return it }
             val sb = StringBuilder(word.length)
             var seenLetter = false
             for (ch in word) {

@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
-    app:cardCornerRadius="20dp"
+    app:cardCornerRadius="26dp"
     app:cardElevation="0dp">
 
     <LinearLayout
@@ -26,7 +26,7 @@
             android:maxLines="1"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="?attr/colorOnSurface"
-            tools:text="Kenitra → Sale" />
+            tools:text="Kénitra → Salé Ville" />
 
         <TextView
             android:id="@+id/widget_next"

@@ -4,8 +4,8 @@
     <string name="widget_description">Live train times with real ONCF delays</string>
 
     <!-- Widget -->
-    <string name="default_origin">Kenitra</string>
-    <string name="default_dest">Sale</string>
+    <string name="default_origin">Kénitra</string>
+    <string name="default_dest">Salé Ville</string>
     <string name="action_refresh">Refresh</string>
     <string name="action_swap">Swap direction</string>
     <string name="action_settings">Widget settings</string>

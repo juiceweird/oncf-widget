@@ -18,12 +18,15 @@ Private project — built in the cloud by GitHub Actions; the signed APK is atta
   the widget does **one silent check 5 minutes after the next train's expected departure** —
   ONCF often posts a delay a few minutes after the train should have left — and re-arms itself
   for the following train. No polling, no wake-on-unlock, no background service.
-- **Any station pair**: both stations are picked from a bundled list of all 154 ONCF stations and
-  searched in French, English or Arabic. Each train type (TNR / Al Atlas / Al Boraq) can be hidden;
-  unknown train types ONCF returns for other routes are always shown.
-- **One UI-style, wallpaper-coloured**: neutral surfaces derived from the Android 13+ system
-  palette (`system_neutral1_*` / `system_accent1_*`), with separate light and dark tones.
-  The app screens use Material You dynamic colour.
+- **Any station pair**: both stations are picked from a bundled list of all 154 ONCF stations
+  (shown with French accents, e.g. Kénitra, Salé Ville, Fès) and searched in French, English or
+  Arabic. Each train type (TNR / Al Atlas / Al Boraq) can be hidden; unknown train types ONCF
+  returns for other routes are always shown.
+- **One UI frosted-glass look**: the widget is a translucent, rounded card with a soft top
+  highlight and a hairline edge, so the wallpaper shows through like Samsung's own home-screen
+  widgets in the screenshots above it. Text stays white, with the dynamic Material You accent on
+  countdowns and an amber delay line, in both light and dark themes. The app screens use Material
+  You dynamic colour.
 - English UI, Android 13+ (API 33) only, no ads, no accounts, no proxy.
 
 ## Using it
