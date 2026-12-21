@@ -9,8 +9,9 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.chip.Chip
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.slider.Slider
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.Brand
 import io.github.juiceweird.oncfwidget.data.Snapshot
@@ -18,15 +19,22 @@ import io.github.juiceweird.oncfwidget.data.StationCatalog
 import io.github.juiceweird.oncfwidget.widget.RefreshWorker
 import io.github.juiceweird.oncfwidget.widget.WidgetConfig
 import io.github.juiceweird.oncfwidget.widget.WidgetStore
+import io.github.juiceweird.oncfwidget.widget.WidgetTheme
 import io.github.juiceweird.oncfwidget.widget.WidgetViews
+import kotlin.math.roundToInt
 
-/** Per-widget settings: both stations, direction and which train brands to show. */
+/**
+ * Per-widget settings: both stations, direction, which train brands to show, and the glass card's
+ * light/dark theme and opacity. Also opened by the launcher's long-press "Settings" item and as
+ * the first-placement configuration activity.
+ */
 class WidgetConfigActivity : AppCompatActivity() {
 
     private var widgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var store: WidgetStore
     private var origin: String = WidgetConfig.DEFAULT.origin
     private var dest: String = WidgetConfig.DEFAULT.dest
+    private var hadConfig: Boolean = false
     private var pickedField: String? = null
 
     private val stationPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -49,15 +57,18 @@ class WidgetConfigActivity : AppCompatActivity() {
         setContentView(R.layout.activity_config)
         applyEdgeToEdge(findViewById(R.id.root))
 
-        if (widgetId !in WidgetViews.placedWidgetIds(this)) {
-            // The widget was removed while this screen was being opened.
+        store = WidgetStore(this)
+        val storedConfig = store.config(widgetId)
+        hadConfig = storedConfig != null
+        // A widget being placed for the first time may not be in the bound list yet, so only
+        // reject a missing widget when it already had settings (it was removed while opening this).
+        if (widgetId !in WidgetViews.placedWidgetIds(this) && storedConfig != null) {
             Toast.makeText(this, R.string.toast_widget_gone, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        store = WidgetStore(this)
-        val config = store.config(widgetId) ?: WidgetConfig.DEFAULT
+        val config = storedConfig ?: WidgetConfig.DEFAULT
         origin = config.origin
         dest = config.dest
 
@@ -73,8 +84,20 @@ class WidgetConfigActivity : AppCompatActivity() {
         findViewById<Chip>(R.id.chip_tnr).isChecked = Brand.TNR in config.brands
         findViewById<Chip>(R.id.chip_atlas).isChecked = Brand.AL_ATLAS in config.brands
         findViewById<Chip>(R.id.chip_boraq).isChecked = Brand.AL_BORAQ in config.brands
-        findViewById<MaterialButton>(R.id.btn_save).setOnClickListener { save() }
+        findViewById<Chip>(R.id.chip_theme_auto).isChecked = config.theme == WidgetTheme.AUTO
+        findViewById<Chip>(R.id.chip_theme_light).isChecked = config.theme == WidgetTheme.LIGHT
+        findViewById<Chip>(R.id.chip_theme_dark).isChecked = config.theme == WidgetTheme.DARK
 
+        val opacity = WidgetConfig.snapOpacity(config.opacity)
+        val opacityLabel = findViewById<TextView>(R.id.opacity_value)
+        val opacitySlider = findViewById<Slider>(R.id.opacity_slider)
+        opacitySlider.value = opacity.toFloat()
+        opacityLabel.text = getString(R.string.config_opacity_value, opacity)
+        opacitySlider.addOnChangeListener { _, value, _ ->
+            opacityLabel.text = getString(R.string.config_opacity_value, value.roundToInt())
+        }
+
+        findViewById<MaterialButton>(R.id.btn_save).setOnClickListener { save() }
         renderStations()
     }
 
@@ -108,6 +131,12 @@ class WidgetConfigActivity : AppCompatActivity() {
         if (findViewById<Chip>(R.id.chip_boraq).isChecked) add(Brand.AL_BORAQ)
     }
 
+    private fun selectedTheme(): WidgetTheme = when {
+        findViewById<Chip>(R.id.chip_theme_light).isChecked -> WidgetTheme.LIGHT
+        findViewById<Chip>(R.id.chip_theme_dark).isChecked -> WidgetTheme.DARK
+        else -> WidgetTheme.AUTO
+    }
+
     private fun save() {
         if (origin == dest) {
             Toast.makeText(this, R.string.error_same_station, Toast.LENGTH_SHORT).show()
@@ -118,22 +147,42 @@ class WidgetConfigActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.error_no_brand, Toast.LENGTH_SHORT).show()
             return
         }
-        if (widgetId !in WidgetViews.placedWidgetIds(this)) {
+        if (widgetId !in WidgetViews.placedWidgetIds(this) && store.config(widgetId) != null) {
             Toast.makeText(this, R.string.toast_widget_gone, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        val newConfig = WidgetConfig(origin = origin, dest = dest, brands = brands)
+        val theme = selectedTheme()
+        val opacity = WidgetConfig.snapOpacity(findViewById<Slider>(R.id.opacity_slider).value.roundToInt())
+        val newConfig = WidgetConfig(origin = origin, dest = dest, brands = brands, theme = theme, opacity = opacity)
+        val previousConfig = store.config(widgetId)
         val previous = store.snapshot(widgetId)
         val sameDirection = previous != null && previous.origin == origin && previous.dest == dest
-        // Keep showing the current list when only filters changed; otherwise it belongs to the
-        // old route and must not linger under the new station names.
+        // Keep showing the current list when only filters or looks changed; otherwise it belongs to
+        // the old route and must not linger under the new station names.
         val snapshot = if (sameDirection) previous!! else Snapshot(origin = origin, dest = dest)
         store.saveConfig(widgetId, newConfig)
         if (!sameDirection) store.saveSnapshot(widgetId, snapshot)
-        WidgetViews.update(this, widgetId, newConfig, snapshot, refreshing = true)
-        RefreshWorker.enqueue(this, widgetId)
+
+        // A widget being reconfigured (long-press Settings) already has a stored config, even
+        // though the launcher sends ACTION_APPWIDGET_CONFIGURE for that too.
+        val initialPlacement = !hadConfig
+        val appearanceOnly = !initialPlacement &&
+            previousConfig != null &&
+            previousConfig.origin == origin &&
+            previousConfig.dest == dest &&
+            previousConfig.brands == brands &&
+            previous != null && previous.fetchedAtMs > 0L
+        if (appearanceOnly) {
+            // Only the glass changed: repaint in place, no network call needed.
+            WidgetViews.update(this, widgetId, newConfig, snapshot)
+        } else {
+            WidgetViews.update(this, widgetId, newConfig, snapshot, refreshing = true)
+            RefreshWorker.enqueue(this, widgetId)
+        }
+        // The launcher needs RESULT_OK to keep a widget placed for the first time; harmless otherwise.
+        setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
         finish()
     }
 

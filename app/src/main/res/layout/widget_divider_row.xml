@@ -11,6 +11,7 @@
 
     <!-- ImageView, not View: only @RemoteView widgets such as ImageView are allowed in RemoteViews. -->
     <ImageView
+        android:id="@+id/divider_line_start"
         android:layout_width="0dp"
         android:layout_height="1dp"
         android:layout_weight="1"
@@ -30,6 +31,7 @@
         android:textSize="11sp" />
 
     <ImageView
+        android:id="@+id/divider_line_end"
         android:layout_width="0dp"
         android:layout_height="1dp"
         android:layout_weight="1"

@@ -7,9 +7,11 @@ Private project — built in the cloud by GitHub Actions; the signed APK is atta
 
 ## What it does
 
-- **4×2 resizable widget** with a vertically scrollable list of the next 12 direct trains.
-  Sorted by expected departure. When today runs out, a **Tomorrow** divider tops the list up with
-  the next day's first trains.
+- **Resizable widget** — 4×2 by default, and it can shrink to **2 tiles wide** so it sits beside
+  another widget. Below the narrow breakpoint the header stacks the two stations and rows switch
+  to a compact layout. A vertically scrollable list shows the next 12 direct trains, sorted by
+  expected departure; when today runs out, a **Tomorrow** divider tops the list up with the next
+  day's first trains.
 - **Swap button** flips the direction (Kénitra → Salé Ville ⇄ Salé Ville → Kénitra) and refreshes.
 - **Real delays**: every row shows the expected departure time (in amber when delayed), a small
   `was 18:00 · +13 min` line, a live countdown (`in 12:34`, ticking in the launcher), and the
@@ -24,9 +26,13 @@ Private project — built in the cloud by GitHub Actions; the signed APK is atta
   returns for other routes are always shown.
 - **One UI frosted-glass look**: the widget is a translucent, rounded card with a soft top
   highlight and a hairline edge, so the wallpaper shows through like Samsung's own home-screen
-  widgets in the screenshots above it. Text stays white, with the dynamic Material You accent on
-  countdowns and an amber delay line, in both light and dark themes. The app screens use Material
-  You dynamic colour.
+  widgets. Each widget can pick its own **theme** (Auto / Light / Dark) and **opacity** (20–100%)
+  from its settings. Text and the glass card follow that choice even when the phone's system theme
+  is different, with an amber delay line and an indigo accent (pale blue in dark mode). The app
+  screens use Material You dynamic colour.
+- **Settings on long-press**: long-pressing the widget in the launcher shows a **Settings** entry
+  next to Resize / Remove, opening that widget's settings; the gear icon in the header and the
+  widget cards in the app do the same.
 - English UI, Android 13+ (API 33) only, no ads, no accounts, no proxy.
 
 ## Using it
@@ -37,8 +43,11 @@ Private project — built in the cloud by GitHub Actions; the signed APK is atta
 2. Open **ONCF Widget** and tap **Add widget to home screen**, or long-press the home screen →
    Widgets → ONCF Widget. It immediately shows Kénitra → Salé Ville.
 3. Tap the list to scroll; use the header buttons to swap direction, refresh, or open settings.
-4. **Widget settings** (from the widget's gear or from the app's widget cards): choose the two
-   stations, swap them, and tick which train types to show.
+   Drag the widget's edges or corner to resize it — down to 2 columns wide. In the narrow layout
+   the gear is hidden; long-press the widget → **Settings** instead.
+4. **Widget settings** (long-press the widget → Settings, the widget's gear, or the app's widget
+   cards): choose the two stations, swap them, tick which train types to show, pick the
+   light/dark theme (or Auto to follow the phone) and drag the opacity slider.
 
 ## How the data works
 
@@ -64,7 +73,7 @@ Private project — built in the cloud by GitHub Actions; the signed APK is atta
 Requirements: JDK 17+ (CI uses 21) and the Android SDK with platform 35.
 
 ```sh
-./gradlew testDebugUnitTest        # 45 unit tests against real captured ONCF responses
+./gradlew testDebugUnitTest        # 46 unit tests against real captured ONCF responses
 ./gradlew assembleRelease          # signed APK → app/build/outputs/apk/release/app-release.apk
 ```
 
@@ -96,7 +105,8 @@ app/src/main/java/io/github/juiceweird/oncfwidget/
     RefreshWorker.kt         WorkManager job: fetch, plan, save, repaint, re-arm
     RecheckScheduler.kt      the single 5-minutes-after-departure alarm
     TrainListService.kt      RemoteViews list rows and live countdown
-    WidgetViews.kt           header, status line, buttons
+    WidgetViews.kt           header, status line, buttons, wide/compact layout switch
+    WidgetPalette.kt         per-widget light/dark palette and opacity
     WidgetConfig.kt / WidgetStore.kt
     BootReceiver.kt          re-arms the alarm after reboot or app update
   ui/                        MainActivity, WidgetConfigActivity, StationPickerActivity

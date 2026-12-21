@@ -4,11 +4,27 @@ import io.github.juiceweird.oncfwidget.data.Brand
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Per-widget settings: which two stations, in which direction, and which train types to show. */
+/** How the widget paints its glass card. */
+enum class WidgetTheme(val key: String) {
+    AUTO("auto"),
+    LIGHT("light"),
+    DARK("dark");
+
+    companion object {
+        fun fromKey(key: String?): WidgetTheme = entries.firstOrNull { it.key == key } ?: AUTO
+    }
+}
+
+/**
+ * Per-widget settings: route, train types, and the look of the glass card. The theme and opacity
+ * are stored with the widget so two widgets on the same home screen can look different.
+ */
 data class WidgetConfig(
     val origin: String,
     val dest: String,
     val brands: Set<Brand>,
+    val theme: WidgetTheme = WidgetTheme.AUTO,
+    val opacity: Int = DEFAULT_OPACITY,
 ) {
     fun swapped(): WidgetConfig = copy(origin = dest, dest = origin)
 
@@ -16,10 +32,26 @@ data class WidgetConfig(
         put("origin", origin)
         put("dest", dest)
         put("brands", JSONArray().apply { brands.sortedBy { it.key }.forEach { put(it.key) } })
+        put("theme", theme.key)
+        put("opacity", clampOpacity(opacity))
     }.toString()
 
     companion object {
         val ALL_BRANDS: Set<Brand> = setOf(Brand.TNR, Brand.AL_ATLAS, Brand.AL_BORAQ)
+
+        /** Surface opacity in percent: 100 is nearly solid, 20 still lets the wallpaper through. */
+        const val DEFAULT_OPACITY = 70
+        const val MIN_OPACITY = 20
+        const val MAX_OPACITY = 100
+        const val OPACITY_STEP = 5
+
+        fun clampOpacity(value: Int): Int = value.coerceIn(MIN_OPACITY, MAX_OPACITY)
+
+        /** Clamps to the slider range and rounds to the nearest slider step. */
+        fun snapOpacity(value: Int): Int {
+            val clamped = clampOpacity(value)
+            return ((clamped - MIN_OPACITY + OPACITY_STEP / 2) / OPACITY_STEP) * OPACITY_STEP + MIN_OPACITY
+        }
 
         /** Kénitra -> Salé Ville with every train type, used for a freshly placed widget. */
         val DEFAULT = WidgetConfig(origin = "250", dest = "237", brands = ALL_BRANDS)
@@ -40,7 +72,13 @@ data class WidgetConfig(
                         .filter { it in ALL_BRANDS }
                         .toSet()
                 }
-                WidgetConfig(origin = origin, dest = dest, brands = brands)
+                WidgetConfig(
+                    origin = origin,
+                    dest = dest,
+                    brands = brands,
+                    theme = WidgetTheme.fromKey(o.optString("theme")),
+                    opacity = clampOpacity(o.optInt("opacity", DEFAULT_OPACITY)),
+                )
             }
         } catch (e: Exception) {
             null

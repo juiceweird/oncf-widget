@@ -3,6 +3,7 @@ package io.github.juiceweird.oncfwidget.widget
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.os.Bundle
 import androidx.work.WorkManager
 import io.github.juiceweird.oncfwidget.data.Snapshot
 
@@ -26,6 +27,19 @@ class OncfWidgetProvider : AppWidgetProvider() {
             // network refreshes happen on tap or through the single 5-minute alarm.
             if (existing == null) RefreshWorker.enqueue(context, widgetId)
         }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) {
+        // Resizing across the narrow threshold swaps between the wide and the compact layout.
+        val store = WidgetStore(context)
+        val config = store.config(appWidgetId) ?: return
+        val snapshot = store.snapshot(appWidgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
+        WidgetViews.update(context, appWidgetId, config, snapshot)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {

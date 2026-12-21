@@ -2,6 +2,7 @@ package io.github.juiceweird.oncfwidget
 
 import io.github.juiceweird.oncfwidget.data.Brand
 import io.github.juiceweird.oncfwidget.widget.WidgetConfig
+import io.github.juiceweird.oncfwidget.widget.WidgetTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -14,12 +15,20 @@ class WidgetConfigTest {
         assertEquals("250", WidgetConfig.DEFAULT.origin)
         assertEquals("237", WidgetConfig.DEFAULT.dest)
         assertEquals(setOf(Brand.TNR, Brand.AL_ATLAS, Brand.AL_BORAQ), WidgetConfig.DEFAULT.brands)
+        assertEquals(WidgetTheme.AUTO, WidgetConfig.DEFAULT.theme)
+        assertEquals(70, WidgetConfig.DEFAULT.opacity)
         assertTrue(Brand.OTHER !in WidgetConfig.ALL_BRANDS)
     }
 
     @Test
     fun `config survives a json round trip`() {
-        val config = WidgetConfig(origin = "200", dest = "231", brands = setOf(Brand.AL_BORAQ, Brand.TNR))
+        val config = WidgetConfig(
+            origin = "200",
+            dest = "231",
+            brands = setOf(Brand.AL_BORAQ, Brand.TNR),
+            theme = WidgetTheme.DARK,
+            opacity = 55,
+        )
         val json = config.toJson()
         val restored = WidgetConfig.fromJson(json)!!
         assertEquals(config, restored)
@@ -28,17 +37,40 @@ class WidgetConfigTest {
         val parsed = org.json.JSONObject(json)
         assertEquals("200", parsed.getString("origin"))
         assertEquals("231", parsed.getString("dest"))
+        assertEquals("dark", parsed.getString("theme"))
+        assertEquals(55, parsed.getInt("opacity"))
         val brands = parsed.getJSONArray("brands")
         assertEquals(listOf("boraq", "tnr"), (0 until brands.length()).map { brands.getString(it) })
     }
 
     @Test
-    fun `swap flips the direction and keeps the filters`() {
-        val config = WidgetConfig("250", "237", setOf(Brand.AL_ATLAS))
+    fun `theme and opacity have safe defaults and limits`() {
+        val legacy = WidgetConfig.fromJson("""{"origin":"250","dest":"237"}""")!!
+        assertEquals(WidgetTheme.AUTO, legacy.theme)
+        assertEquals(WidgetConfig.DEFAULT_OPACITY, legacy.opacity)
+
+        val unknown = WidgetConfig.fromJson("""{"origin":"250","dest":"237","theme":"neon"}""")!!
+        assertEquals(WidgetTheme.AUTO, unknown.theme)
+
+        assertEquals(WidgetConfig.MIN_OPACITY, WidgetConfig.fromJson("""{"origin":"250","dest":"237","opacity":0}""")!!.opacity)
+        assertEquals(WidgetConfig.MAX_OPACITY, WidgetConfig.fromJson("""{"origin":"250","dest":"237","opacity":999}""")!!.opacity)
+
+        // The slider only produces multiples of 5; stored values are snapped to that grid.
+        assertEquals(70, WidgetConfig.snapOpacity(69))
+        assertEquals(100, WidgetConfig.snapOpacity(98))
+        assertEquals(20, WidgetConfig.snapOpacity(-10))
+        assertEquals(65, WidgetConfig.snapOpacity(63))
+    }
+
+    @Test
+    fun `swap flips the direction and keeps the filters and look`() {
+        val config = WidgetConfig("250", "237", setOf(Brand.AL_ATLAS), WidgetTheme.LIGHT, 45)
         val swapped = config.swapped()
         assertEquals("237", swapped.origin)
         assertEquals("250", swapped.dest)
         assertEquals(config.brands, swapped.brands)
+        assertEquals(WidgetTheme.LIGHT, swapped.theme)
+        assertEquals(45, swapped.opacity)
         assertEquals(config, swapped.swapped())
     }
 

@@ -3,7 +3,9 @@
     <!--
         One UI style frosted glass. The widget paints a translucent card over the wallpaper instead
         of a solid panel, so it blends with the system widgets the way Samsung's own cards do.
-        Light and dark theme differ in the glass tint and the text colour.
+        The per-widget light/dark choice and opacity are applied at runtime by WidgetPalette, which
+        is why the glass colours below are fully opaque: the background layer's alpha is the
+        opacity setting.
     -->
     <color name="widget_bg">#B8F7F8FB</color>
     <color name="widget_stroke">#24000000</color>
@@ -15,6 +17,16 @@
 
     <color name="delay_amber">#B45309</color>
     <color name="ripple">#14000000</color>
+
+    <!-- Glass card and text colours used by the widget's own light/dark switch. -->
+    <color name="glass_light">#F7F8FB</color>
+    <color name="glass_dark">#858E9C</color>
+    <color name="text_primary_light">#1B1C1E</color>
+    <color name="text_secondary_light">#5C6169</color>
+    <color name="accent_light">#3D5FA8</color>
+    <color name="accent_dark">#B9CBFF</color>
+    <color name="delay_amber_light">#B45309</color>
+    <color name="delay_amber_dark">#FFD166</color>
 
     <!-- ONCF service brands -->
     <color name="brand_tnr">#4A20AA</color>

@@ -1,131 +1,143 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- android:tint (not app:tint) is deliberate: RemoteViews are inflated by the launcher, not by
-     AppCompat, so only framework attributes take effect here. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     AppCompat, so only framework attributes take effect here. WidgetViews tints the icons again at
+     runtime for the per-widget light/dark choice. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_widget"
-    android:orientation="vertical"
-    >
+    android:layout_height="match_parent">
+
+    <!-- A separate background layer so the opacity setting can fade the glass without the text. -->
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_widget"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="18dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="4dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="18dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/header_origin"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="start|center_vertical"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/default_origin"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16sp" />
+
+                    <ImageButton
+                        android:id="@+id/btn_swap"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginEnd="2dp"
+                        android:background="@drawable/bg_icon_button"
+                        android:contentDescription="@string/action_swap"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_swap"
+                        android:tint="@color/text_secondary"
+                        tools:ignore="UseAppTint" />
+
+                    <TextView
+                        android:id="@+id/header_dest"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="end|center_vertical"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/default_dest"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16sp" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/header_origin"
-                    android:layout_width="0dp"
+                    android:id="@+id/header_status"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_marginTop="2dp"
                     android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="start|center_vertical"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:text="@string/default_origin"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp" />
-
-                <ImageButton
-                    android:id="@+id/btn_swap"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:background="@drawable/bg_icon_button"
-                    android:contentDescription="@string/action_swap"
-                    android:padding="7dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_swap"
-                    android:tint="@color/text_secondary"
-                    tools:ignore="UseAppTint" />
-
-                <TextView
-                    android:id="@+id/header_dest"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="end|center_vertical"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text="@string/default_dest"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp" />
+                    android:text="@string/status_loading"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/header_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="@string/status_loading"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+            <ImageButton
+                android:id="@+id/btn_refresh"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="2dp"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/action_refresh"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_refresh"
+                android:tint="@color/text_primary"
+                tools:ignore="UseAppTint" />
+
+            <ImageButton
+                android:id="@+id/btn_settings"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/action_settings"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_settings"
+                android:tint="@color/text_secondary"
+                tools:ignore="UseAppTint" />
         </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/btn_refresh"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="2dp"
-            android:background="@drawable/bg_icon_button"
-            android:contentDescription="@string/action_refresh"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_refresh"
-            android:tint="@color/text_primary"
-            tools:ignore="UseAppTint" />
-
-        <ImageButton
-            android:id="@+id/btn_settings"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:background="@drawable/bg_icon_button"
-            android:contentDescription="@string/action_settings"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_settings"
-            android:tint="@color/text_secondary"
-            tools:ignore="UseAppTint" />
+        <ListView
+            android:id="@+id/train_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:cacheColorHint="@android:color/transparent"
+            android:clipToPadding="false"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:listSelector="@android:color/transparent"
+            android:overScrollMode="never"
+            android:paddingBottom="8dp"
+            android:requiresFadingEdge="vertical"
+            android:fadingEdgeLength="18dp"
+            android:scrollbars="none" />
     </LinearLayout>
-
-    <ListView
-        android:id="@+id/train_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:cacheColorHint="@android:color/transparent"
-        android:clipToPadding="false"
-        android:divider="@null"
-        android:dividerHeight="0dp"
-        android:listSelector="@android:color/transparent"
-        android:overScrollMode="never"
-        android:paddingBottom="8dp"
-        android:requiresFadingEdge="vertical"
-        android:fadingEdgeLength="18dp"
-        android:scrollbars="none" />
-</LinearLayout>
+</FrameLayout>

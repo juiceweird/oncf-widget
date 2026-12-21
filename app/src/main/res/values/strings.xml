@@ -45,10 +45,17 @@
     <!-- Widget settings -->
     <string name="config_title">Widget settings</string>
     <string name="config_route_label">ROUTE</string>
+    <string name="route_to">→ %1$s</string>
     <string name="config_from">FROM</string>
     <string name="config_to">TO</string>
     <string name="config_swap">Swap direction</string>
     <string name="config_brands_label">TRAIN TYPES</string>
+    <string name="config_appearance_label">APPEARANCE</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="config_opacity_label">OPACITY</string>
+    <string name="config_opacity_value">%1$d%%</string>
     <string name="brand_tnr">TNR</string>
     <string name="brand_atlas">Al Atlas</string>
     <string name="brand_boraq">Al Boraq</string>
