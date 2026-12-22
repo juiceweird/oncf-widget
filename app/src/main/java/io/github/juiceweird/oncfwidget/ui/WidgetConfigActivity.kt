@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.slider.Slider
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.Brand
@@ -32,6 +33,7 @@ class WidgetConfigActivity : AppCompatActivity() {
 
     private var widgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var store: WidgetStore
+    private lateinit var preview: WidgetPreview
     private var origin: String = WidgetConfig.DEFAULT.origin
     private var dest: String = WidgetConfig.DEFAULT.dest
     private var hadConfig: Boolean = false
@@ -68,7 +70,10 @@ class WidgetConfigActivity : AppCompatActivity() {
             return
         }
 
-        val config = storedConfig ?: WidgetConfig.DEFAULT
+        val config = savedInstanceState?.getString("draft")?.let(WidgetConfig::fromJson)
+            ?: storedConfig ?: WidgetConfig.DEFAULT
+        pickedField = savedInstanceState?.getString("pickedField")
+        preview = WidgetPreview(findViewById(R.id.widget_preview), widgetId, store.snapshot(widgetId))
         origin = config.origin
         dest = config.dest
 
@@ -87,6 +92,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         findViewById<Chip>(R.id.chip_theme_auto).isChecked = config.theme == WidgetTheme.AUTO
         findViewById<Chip>(R.id.chip_theme_light).isChecked = config.theme == WidgetTheme.LIGHT
         findViewById<Chip>(R.id.chip_theme_dark).isChecked = config.theme == WidgetTheme.DARK
+        findViewById<Chip>(R.id.chip_theme_glass).isChecked = config.theme == WidgetTheme.GLASS
 
         val opacity = WidgetConfig.snapOpacity(config.opacity)
         val opacityLabel = findViewById<TextView>(R.id.opacity_value)
@@ -95,10 +101,27 @@ class WidgetConfigActivity : AppCompatActivity() {
         opacityLabel.text = getString(R.string.config_opacity_value, opacity)
         opacitySlider.addOnChangeListener { _, value, _ ->
             opacityLabel.text = getString(R.string.config_opacity_value, value.roundToInt())
+            preview.setOpacity(value.roundToInt())
         }
 
+        findViewById<ChipGroup>(R.id.chip_group).setOnCheckedStateChangeListener { _, _ ->
+            preview.render(draft())
+        }
+        findViewById<ChipGroup>(R.id.theme_group).setOnCheckedStateChangeListener { _, ids ->
+            if (R.id.chip_theme_glass in ids) {
+                opacitySlider.value = WidgetConfig.MIN_OPACITY.toFloat()
+            }
+            preview.render(draft())
+        }
+        findViewById<View>(R.id.btn_cancel).setOnClickListener { finish() }
         findViewById<MaterialButton>(R.id.btn_save).setOnClickListener { save() }
         renderStations()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("draft", draft().toJson())
+        outState.putString("pickedField", pickedField)
+        super.onSaveInstanceState(outState)
     }
 
     private fun openPicker(field: String) {
@@ -114,6 +137,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         val catalog = StationCatalog.get(this)
         bindStation(R.id.origin_name, R.id.origin_sub, origin, catalog)
         bindStation(R.id.dest_name, R.id.dest_sub, dest, catalog)
+        preview.render(draft())
     }
 
     private fun bindStation(nameId: Int, subId: Int, code: String, catalog: StationCatalog) {
@@ -134,15 +158,25 @@ class WidgetConfigActivity : AppCompatActivity() {
     private fun selectedTheme(): WidgetTheme = when {
         findViewById<Chip>(R.id.chip_theme_light).isChecked -> WidgetTheme.LIGHT
         findViewById<Chip>(R.id.chip_theme_dark).isChecked -> WidgetTheme.DARK
+        findViewById<Chip>(R.id.chip_theme_glass).isChecked -> WidgetTheme.GLASS
         else -> WidgetTheme.AUTO
     }
+
+    private fun draft() = WidgetConfig(
+        origin = origin,
+        dest = dest,
+        brands = selectedBrands(),
+        theme = selectedTheme(),
+        opacity = WidgetConfig.snapOpacity(findViewById<Slider>(R.id.opacity_slider).value.roundToInt()),
+    )
 
     private fun save() {
         if (origin == dest) {
             Toast.makeText(this, R.string.error_same_station, Toast.LENGTH_SHORT).show()
             return
         }
-        val brands = selectedBrands()
+        val newConfig = draft()
+        val brands = newConfig.brands
         if (brands.isEmpty()) {
             Toast.makeText(this, R.string.error_no_brand, Toast.LENGTH_SHORT).show()
             return
@@ -153,9 +187,6 @@ class WidgetConfigActivity : AppCompatActivity() {
             return
         }
 
-        val theme = selectedTheme()
-        val opacity = WidgetConfig.snapOpacity(findViewById<Slider>(R.id.opacity_slider).value.roundToInt())
-        val newConfig = WidgetConfig(origin = origin, dest = dest, brands = brands, theme = theme, opacity = opacity)
         val previousConfig = store.config(widgetId)
         val previous = store.snapshot(widgetId)
         val sameDirection = previous != null && previous.origin == origin && previous.dest == dest

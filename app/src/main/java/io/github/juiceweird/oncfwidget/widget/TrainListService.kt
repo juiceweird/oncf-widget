@@ -4,13 +4,13 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.Brand
 import io.github.juiceweird.oncfwidget.data.DepartureItem
-import io.github.juiceweird.oncfwidget.data.Snapshot
 
 /** Serves the scrollable list of departures for every ONCF widget. */
 class TrainListService : RemoteViewsService() {
@@ -34,15 +34,13 @@ class TrainListFactory(
     private val widgetId: Int = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
     private val store = WidgetStore(context)
     private var rows: List<DepartureItem> = emptyList()
-    private var palette: WidgetPalette = WidgetPalette.forConfig(context, WidgetConfig.DEFAULT)
-    private var compact = false
+    private lateinit var renderer: WidgetRows
 
     override fun onCreate() = Unit
 
     override fun onDataSetChanged() {
         val config = store.config(widgetId) ?: WidgetConfig.DEFAULT
-        palette = WidgetPalette.forConfig(context, config)
-        compact = WidgetViews.isCompact(context, widgetId)
+        renderer = WidgetRows(context, config, WidgetViews.widthDp(context, widgetId))
         val snapshot = store.snapshot(widgetId)
         rows = if (snapshot == null || snapshot.items.isEmpty()) {
             // Nothing to show yet, no trains found, or the last attempt failed: one message row.
@@ -58,19 +56,30 @@ class TrainListFactory(
 
     override fun getCount(): Int = rows.size
 
-    override fun getViewAt(position: Int): RemoteViews {
-        val item = rows.getOrNull(position) ?: return messageRow(WidgetViews.emptyMessage(context, Snapshot()))
-        return when (item.kind) {
-            DepartureItem.KIND_DIVIDER -> dividerRow(item.dividerText)
-            DepartureItem.KIND_MESSAGE -> messageRow(item.dividerText)
-            else -> departureRow(item)
-        }
-    }
+    override fun getViewAt(position: Int): RemoteViews =
+        renderer.render(rows.getOrNull(position) ?: DepartureItem.message(WidgetViews.emptyMessage(context, null)))
 
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount(): Int = 3
     override fun getItemId(position: Int): Long = position.toLong()
     override fun hasStableIds(): Boolean = false
+}
+
+/** Render the same train list in the launcher and the settings preview. */
+internal class WidgetRows(
+    private val context: Context,
+    config: WidgetConfig,
+    private val width: Int,
+) {
+    private val palette = WidgetPalette.forConfig(context, config, width)
+    private val fontScale = context.resources.configuration.fontScale
+    private val stackedLayout = WidgetViews.needsStackedLayout(width, fontScale)
+
+    fun render(item: DepartureItem): RemoteViews = when (item.kind) {
+        DepartureItem.KIND_DIVIDER -> dividerRow(item.dividerText)
+        DepartureItem.KIND_MESSAGE -> messageRow(item.dividerText)
+        else -> departureRow(item)
+    }
 
     private fun messageRow(text: String): RemoteViews =
         RemoteViews(context.packageName, R.layout.widget_message_row).apply {
@@ -88,35 +97,58 @@ class TrainListFactory(
 
     private fun departureRow(item: DepartureItem): RemoteViews {
         val brand = Brand.fromKey(item.brand)
-        val layout = if (compact) R.layout.widget_train_row_compact else R.layout.widget_train_row
+        val layout = if (stackedLayout) R.layout.widget_train_row_compact else R.layout.widget_train_row
         val rv = RemoteViews(context.packageName, layout)
+        // Allow for the horizontal margins and a countdown as long as 23:59:59.
+        val availableSp = (width - 20) / fontScale
+        val narrow = stackedLayout && availableSp < 130
+        val stacked = stackedLayout && availableSp < 90
+        val timeId = if (stacked) R.id.row_time_stacked else R.id.row_time
+        if (stackedLayout) {
+            rv.setViewVisibility(R.id.row_time, if (stacked) View.GONE else View.VISIBLE)
+            rv.setViewVisibility(R.id.row_time_stacked, if (stacked) View.VISIBLE else View.GONE)
+        } else if (WidgetViews.isCompact(width)) {
+            rv.setTextViewTextSize(R.id.row_time, TypedValue.COMPLEX_UNIT_SP, 17f)
+            rv.setTextViewTextSize(R.id.row_train, TypedValue.COMPLEX_UNIT_SP, 12f)
+            rv.setTextViewTextSize(R.id.row_countdown, TypedValue.COMPLEX_UNIT_SP, 12f)
+        }
+        if (narrow) {
+            rv.setTextViewTextSize(R.id.row_time, TypedValue.COMPLEX_UNIT_SP, 16f)
+            rv.setTextViewTextSize(R.id.row_countdown, TypedValue.COMPLEX_UNIT_SP, 10f)
+        }
 
         // Expected departure time replaces the scheduled one; amber when the train is delayed.
-        rv.setTextViewText(R.id.row_time, item.expectedText)
+        rv.setTextViewText(timeId, item.expectedText)
         rv.setTextColor(
-            R.id.row_time,
+            timeId,
             if (item.delayed) palette.amber else palette.textPrimary,
         )
         if (item.delayed) {
             rv.setViewVisibility(R.id.row_delay, View.VISIBLE)
-            rv.setTextViewText(R.id.row_delay, item.delayLine)
+            val delay = if (narrow) {
+                context.getString(R.string.delay_short, item.scheduledText, item.delayMinutes)
+            } else item.delayLine
+            rv.setTextViewText(R.id.row_delay, delay)
             rv.setTextColor(R.id.row_delay, palette.amber)
         } else {
             rv.setViewVisibility(R.id.row_delay, View.GONE)
         }
 
-        rv.setImageViewResource(R.id.row_dot, WidgetViews.dotFor(brand))
+        rv.setInt(R.id.row_marker, "setColorFilter", brand.color)
         rv.setTextViewText(R.id.row_train, WidgetViews.trainLabel(item))
-        rv.setTextColor(R.id.row_train, palette.textSecondary)
+        rv.setTextColor(R.id.row_train, palette.textPrimary)
 
         // Chronometer works in the elapsedRealtime() timebase and keeps ticking inside the launcher
         // without waking our app. Base = "now" in that timebase + time left until departure.
         val nowElapsed = SystemClock.elapsedRealtime()
         val nowWall = System.currentTimeMillis()
         val base = nowElapsed + (item.expectedMs - nowWall)
-        rv.setTextColor(R.id.row_countdown, palette.accent)
+        rv.setTextColor(R.id.row_countdown, palette.textSecondary)
         rv.setChronometerCountDown(R.id.row_countdown, true)
-        rv.setChronometer(R.id.row_countdown, base, context.getString(R.string.countdown_format), true)
+        val format = if (narrow) null else context.getString(R.string.countdown_format)
+        // Set the format before the base so the first frame also has the correct prefix.
+        rv.setString(R.id.row_countdown, "setFormat", format)
+        rv.setChronometer(R.id.row_countdown, base, format, true)
         return rv
     }
 }

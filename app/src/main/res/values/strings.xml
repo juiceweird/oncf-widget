@@ -10,13 +10,14 @@
     <string name="action_swap">Swap direction</string>
     <string name="action_settings">Widget settings</string>
     <string name="countdown_format">in %s</string>
+    <string name="delay_short">%1$s · +%2$d min</string>
     <string name="status_loading">Loading…</string>
     <string name="status_refreshing">Refreshing…</string>
     <string name="status_updated">Updated %1$s</string>
     <string name="status_offline">Update failed · updated %1$s</string>
     <string name="status_error">Couldn\'t reach ONCF</string>
     <string name="empty_loading">Loading trains…</string>
-    <string name="empty_error">Couldn\'t reach ONCF · tap refresh to retry</string>
+    <string name="empty_error">Tap refresh to try again</string>
     <string name="empty_none">No direct trains today or tomorrow</string>
     <string name="divider_tomorrow">Tomorrow</string>
 
@@ -44,6 +45,9 @@
 
     <!-- Widget settings -->
     <string name="config_title">Widget settings</string>
+    <string name="preview_sample">Sample times</string>
+    <string name="preview_label">Widget preview</string>
+    <string name="config_cancel">Cancel</string>
     <string name="config_route_label">ROUTE</string>
     <string name="route_to">→ %1$s</string>
     <string name="config_from">FROM</string>
@@ -54,6 +58,7 @@
     <string name="theme_auto">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="theme_glass">Glass</string>
     <string name="config_opacity_label">OPACITY</string>
     <string name="config_opacity_value">%1$d%%</string>
     <string name="brand_tnr">TNR</string>

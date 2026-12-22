@@ -8,14 +8,16 @@ Private project — built in the cloud by GitHub Actions; the signed APK is atta
 ## What it does
 
 - **Resizable widget** — 4×2 by default, and it can shrink to **2 tiles wide** so it sits beside
-  another widget. Below the narrow breakpoint the header stacks the two stations and rows switch
-  to a compact layout. A vertically scrollable list shows the next 12 direct trains, sorted by
+  another widget. The two-column layout puts the time, train and countdown on one line when
+  space allows and stacks them at smaller widths or larger font sizes. Light mode always uses
+  dark text. Below 50% opacity the compact dark widget can also use dark text on bright wallpaper.
+  A vertically scrollable list shows the next 12 direct trains, sorted by
   expected departure; when today runs out, a **Tomorrow** divider tops the list up with the next
   day's first trains.
 - **Swap button** flips the direction (Kénitra → Salé Ville ⇄ Salé Ville → Kénitra) and refreshes.
 - **Real delays**: every row shows the expected departure time (in amber when delayed), a small
   `was 18:00 · +13 min` line, a live countdown (`in 12:34`, ticking in the launcher), and the
-  train number with its brand dot — TNR `#4A20AA`, Al Atlas `#F87820`, Al Boraq `#E82030`.
+  train number with a slim colour marker — TNR `#4A20AA`, Al Atlas `#F87820`, Al Boraq `#E82030`.
 - **Refresh only when you ask**: tapping the refresh icon is the only regular refresh. In addition
   the widget does **one silent check 5 minutes after the next train's expected departure** —
   ONCF often posts a delay a few minutes after the train should have left — and re-arms itself
@@ -24,15 +26,17 @@ Private project — built in the cloud by GitHub Actions; the signed APK is atta
   (shown with French accents, e.g. Kénitra, Salé Ville, Fès) and searched in French, English or
   Arabic. Each train type (TNR / Al Atlas / Al Boraq) can be hidden; unknown train types ONCF
   returns for other routes are always shown.
-- **One UI frosted-glass look**: the widget is a translucent, rounded card with a soft top
-  highlight and a hairline edge, so the wallpaper shows through like Samsung's own home-screen
-  widgets. Each widget can pick its own **theme** (Auto / Light / Dark) and **opacity** (20–100%)
-  from its settings. Text and the glass card follow that choice even when the phone's system theme
-  is different, with an amber delay line and an indigo accent (pale blue in dark mode). The app
-  screens use Material You dynamic colour.
+- **One UI styling** pairs a bold route header with a rounded inset timetable. The countdowns
+  align on the right, and delayed trains stand out in amber. Each widget has its own **theme**
+  (Auto / Light / Dark / Glass) and **opacity** (20–100%). Selecting Glass starts at 20% with
+  white text over a translucent white background. At 50% and above the text switches to dark
+  for readability. The app screens use Material You dynamic colour.
 - **Settings on long-press**: long-pressing the widget in the launcher shows a **Settings** entry
   next to Resize / Remove, opening that widget's settings; the gear icon in the header and the
   widget cards in the app do the same.
+- **Widget preview** stays visible above the settings as you edit. It uses the widget's current
+  size and saved departures. When the route or filters have no matching data, it shows labelled
+  sample times. Previewing changes never fetches trains or changes the home screen.
 - English UI, Android 13+ (API 33) only, no ads, no accounts, no proxy.
 
 ## Using it
@@ -47,7 +51,8 @@ Private project — built in the cloud by GitHub Actions; the signed APK is atta
    the gear is hidden; long-press the widget → **Settings** instead.
 4. **Widget settings** (long-press the widget → Settings, the widget's gear, or the app's widget
    cards): choose the two stations, swap them, tick which train types to show, pick the
-   light/dark theme (or Auto to follow the phone) and drag the opacity slider.
+   light/dark theme (or Auto to follow the phone) and drag the opacity slider. Tap **Save** to
+   apply the preview or **Cancel** to keep your current settings.
 
 ## How the data works
 
@@ -73,7 +78,7 @@ Private project — built in the cloud by GitHub Actions; the signed APK is atta
 Requirements: JDK 17+ (CI uses 21) and the Android SDK with platform 35.
 
 ```sh
-./gradlew testDebugUnitTest        # 46 unit tests against real captured ONCF responses
+./gradlew testDebugUnitTest        # Unit tests include layout choices and captured ONCF responses
 ./gradlew assembleRelease          # signed APK → app/build/outputs/apk/release/app-release.apk
 ```
 
@@ -109,7 +114,7 @@ app/src/main/java/io/github/juiceweird/oncfwidget/
     WidgetPalette.kt         per-widget light/dark palette and opacity
     WidgetConfig.kt / WidgetStore.kt
     BootReceiver.kt          re-arms the alarm after reboot or app update
-  ui/                        MainActivity, WidgetConfigActivity, StationPickerActivity
+  ui/                        MainActivity, WidgetConfigActivity, WidgetPreview, StationPickerActivity
 app/src/main/res/layout/     widget + app layouts
 app/src/main/res/values*/    light and dark palette, strings, theme
 app/src/main/assets/stations.json

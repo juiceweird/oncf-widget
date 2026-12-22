@@ -3,65 +3,46 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:baselineAligned="false"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="18dp"
-    android:paddingTop="7dp"
-    android:paddingEnd="18dp"
-    android:paddingBottom="7dp">
+    android:orientation="vertical"
+    android:paddingHorizontal="9dp"
+    android:paddingVertical="6dp">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
             android:id="@+id/row_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif"
-            android:includeFontPadding="false"
-            android:letterSpacing="-0.01"
-            android:textColor="@color/text_primary"
-            android:textSize="24sp"
-            tools:text="18:22" />
-
-        <TextView
-            android:id="@+id/row_delay"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
+            android:minWidth="43dp"
             android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
             android:includeFontPadding="false"
+            android:letterSpacing="-0.02"
             android:maxLines="1"
-            android:textColor="@color/delay_amber"
-            android:textSize="12sp"
-            android:visibility="gone"
-            tools:text="was 18:00 · +13 min"
-            tools:visibility="visible" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="end"
-        android:orientation="vertical">
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            tools:text="18:43" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="6dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <ImageView
-                android:id="@+id/row_dot"
-                android:layout_width="8dp"
-                android:layout_height="8dp"
+                android:id="@+id/row_marker"
+                android:alpha="0.8"
+                android:layout_width="4dp"
+                android:layout_height="16dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/dot_tnr" />
+                android:src="@drawable/train_marker" />
 
             <TextView
                 android:id="@+id/row_train"
@@ -71,9 +52,9 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 tools:text="Al Atlas 128" />
         </LinearLayout>
 
@@ -81,12 +62,28 @@
             android:id="@+id/row_countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
             android:fontFamily="sans-serif"
-            android:format="in %s"
+            android:fontFeatureSettings="tnum"
+            android:format="@string/countdown_format"
+            android:gravity="center"
             android:includeFontPadding="false"
-            android:textColor="@color/accent"
-            android:textSize="12sp"
+            android:maxLines="1"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
             tools:text="in 12:34" />
     </LinearLayout>
+
+    <!-- A long delay can use the entire width, even on a two-column widget. -->
+    <TextView
+        android:id="@+id/row_delay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:textColor="@color/delay_amber"
+        android:textSize="12sp"
+        android:visibility="gone"
+        tools:text="was 18:30 · +13 min"
+        tools:visibility="visible" />
 </LinearLayout>

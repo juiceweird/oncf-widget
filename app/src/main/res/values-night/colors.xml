@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--
-        Dark-theme glass: a medium neutral tint that lets the wallpaper through (like the frosted
-        One UI home-screen widgets) with white text on top.
-    -->
-    <color name="widget_bg">#B8858E9C</color>
-    <color name="widget_stroke">#33FFFFFF</color>
+    <color name="widget_bg">#B80C0C0D</color>
     <color name="text_primary">#FFFFFFFF</color>
     <color name="text_secondary">#D9FFFFFF</color>
     <color name="divider">#3DFFFFFF</color>

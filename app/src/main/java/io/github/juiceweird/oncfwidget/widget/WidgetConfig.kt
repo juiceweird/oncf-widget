@@ -8,7 +8,8 @@ import org.json.JSONObject
 enum class WidgetTheme(val key: String) {
     AUTO("auto"),
     LIGHT("light"),
-    DARK("dark");
+    DARK("dark"),
+    GLASS("glass");
 
     companion object {
         fun fromKey(key: String?): WidgetTheme = entries.firstOrNull { it.key == key } ?: AUTO

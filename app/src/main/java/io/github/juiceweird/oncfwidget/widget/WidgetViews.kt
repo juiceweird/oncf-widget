@@ -5,8 +5,11 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.SystemClock
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.Brand
@@ -35,15 +38,17 @@ object WidgetViews {
     fun placedWidgetIds(context: Context): IntArray =
         AppWidgetManager.getInstance(context).getAppWidgetIds(provider(context))
 
-    /**
-     * True when the launcher has shrunk the widget to a narrow slot, usually two grid tiles.
-     * The provider gets the real width from the current appwidget options the launcher stores.
-     */
-    fun isCompact(context: Context, widgetId: Int): Boolean {
+    /** A launcher may omit the width on first placement. Zero keeps the default wide layout. */
+    fun widthDp(context: Context, widgetId: Int): Int {
         val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
-        val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
-        return minWidth in 1 until COMPACT_WIDTH_DP
+        return options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
     }
+
+    fun isCompact(width: Int) = width in 1 until COMPACT_WIDTH_DP
+
+    /** Some two-column grids have room for a single line, even with an hours-long timer. */
+    internal fun needsStackedLayout(width: Int, fontScale: Float): Boolean =
+        isCompact(width) && width < 48 + 172 * fontScale.coerceAtLeast(1f)
 
     /**
      * Renders the header (station names, status, buttons), wires the list to [TrainListService]
@@ -68,12 +73,37 @@ object WidgetViews {
         snapshot: Snapshot,
         refreshing: Boolean,
     ): RemoteViews {
+        val width = widthDp(context, widgetId)
+        val views = header(context, width, config, statusLine(context, snapshot, refreshing))
+        views.setOnClickPendingIntent(
+            R.id.btn_refresh,
+            RefreshReceiver.pendingIntent(context, widgetId, RefreshReceiver.ACTION_REFRESH),
+        )
+        views.setOnClickPendingIntent(
+            R.id.btn_swap,
+            RefreshReceiver.pendingIntent(context, widgetId, RefreshReceiver.ACTION_SWAP),
+        )
+        if (!isCompact(width)) {
+            views.setOnClickPendingIntent(R.id.btn_settings, settingsPendingIntent(context, widgetId))
+        }
+        views.setRemoteAdapter(R.id.train_list, adapterIntent(context, widgetId))
+        return views
+    }
+
+    /** Shared with settings. Only the launcher gets actions and a remote list service. */
+    internal fun header(
+        context: Context,
+        width: Int,
+        config: WidgetConfig,
+        statusLine: Pair<String, Boolean>,
+    ): RemoteViews {
         val catalog = StationCatalog.get(context)
-        val compact = isCompact(context, widgetId)
-        val palette = WidgetPalette.forConfig(context, config)
+        val compact = isCompact(width)
+        val stacked = needsStackedLayout(width, context.resources.configuration.fontScale)
+        val palette = WidgetPalette.forConfig(context, config, width)
         val views = RemoteViews(
             context.packageName,
-            if (compact) R.layout.widget_oncf_compact else R.layout.widget_oncf,
+            if (stacked) R.layout.widget_oncf_compact else R.layout.widget_oncf,
         )
 
         // The glass layer is separate from the content so opacity only fades the card.
@@ -84,35 +114,43 @@ object WidgetViews {
         val destLabel = catalog.label(config.dest)
         views.setTextViewText(
             R.id.header_dest,
-            if (compact) context.getString(R.string.route_to, destLabel) else destLabel,
+            if (stacked) context.getString(R.string.route_to, destLabel) else destLabel,
         )
         views.setTextColor(R.id.header_origin, palette.textPrimary)
         views.setTextColor(R.id.header_dest, palette.textPrimary)
+        // ImageView blends a translucent tint into the opaque source. Apply its alpha
+        // to the view separately so the wallpaper remains visible through the inset.
+        views.setInt(R.id.list_surface, "setColorFilter", palette.listSurface or Color.BLACK)
+        views.setFloat(R.id.list_surface, "setAlpha", Color.alpha(palette.listSurface) / 255f)
+        val size = when {
+            width in 1 until 150 -> 12f
+            stacked -> 14f
+            compact -> 15f
+            else -> 16f
+        }
+        views.setTextViewTextSize(R.id.header_origin, TypedValue.COMPLEX_UNIT_SP, size)
+        views.setTextViewTextSize(R.id.header_dest, TypedValue.COMPLEX_UNIT_SP, size)
+        if (!stacked) {
+            views.setInt(R.id.header_rule, "setBackgroundColor", palette.divider)
+            // The launcher can reuse this header after a resize in either direction.
+            views.setViewVisibility(R.id.btn_settings, if (compact) View.GONE else View.VISIBLE)
+            views.setViewLayoutWidth(R.id.btn_swap, if (compact) 32f else 40f, TypedValue.COMPLEX_UNIT_DIP)
+        }
 
-        val (status, warning) = statusLine(context, snapshot, refreshing)
+        val (status, warning) = statusLine
         views.setTextViewText(R.id.header_status, status)
         views.setTextColor(R.id.header_status, if (warning) palette.amber else palette.textSecondary)
 
-        views.setOnClickPendingIntent(
-            R.id.btn_refresh,
-            RefreshReceiver.pendingIntent(context, widgetId, RefreshReceiver.ACTION_REFRESH),
-        )
-        views.setOnClickPendingIntent(
-            R.id.btn_swap,
-            RefreshReceiver.pendingIntent(context, widgetId, RefreshReceiver.ACTION_SWAP),
-        )
         views.setContentDescription(R.id.btn_refresh, context.getString(R.string.action_refresh))
         views.setContentDescription(R.id.btn_swap, context.getString(R.string.action_swap))
         // setColorFilter(int) overrides the layout's default tint so icons match the chosen theme.
         views.setInt(R.id.btn_refresh, "setColorFilter", palette.textPrimary)
-        views.setInt(R.id.btn_swap, "setColorFilter", palette.textSecondary)
+        views.setInt(R.id.btn_swap, "setColorFilter", palette.textPrimary)
 
         if (!compact) {
-            views.setOnClickPendingIntent(R.id.btn_settings, settingsPendingIntent(context, widgetId))
             views.setContentDescription(R.id.btn_settings, context.getString(R.string.action_settings))
             views.setInt(R.id.btn_settings, "setColorFilter", palette.textSecondary)
         }
-        views.setRemoteAdapter(R.id.train_list, adapterIntent(context, widgetId))
         return views
     }
 
@@ -180,13 +218,5 @@ object WidgetViews {
     fun trainLabel(item: DepartureItem): String {
         val brand = Brand.fromKey(item.brand)
         return if (brand == Brand.OTHER) item.train else "${brand.label} ${item.train}"
-    }
-
-    /** Small coloured circle shown before the train label. */
-    fun dotFor(brand: Brand): Int = when (brand) {
-        Brand.TNR -> R.drawable.dot_tnr
-        Brand.AL_ATLAS -> R.drawable.dot_atlas
-        Brand.AL_BORAQ -> R.drawable.dot_boraq
-        Brand.OTHER -> R.drawable.dot_other
     }
 }

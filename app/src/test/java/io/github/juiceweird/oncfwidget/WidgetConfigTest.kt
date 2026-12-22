@@ -11,6 +11,14 @@ import org.junit.Test
 class WidgetConfigTest {
 
     @Test
+    fun `glass keeps its distinct appearance when saved or swapped`() {
+        val config = WidgetConfig.DEFAULT.copy(theme = WidgetTheme.GLASS, opacity = 20)
+        val restored = WidgetConfig.fromJson(config.toJson())!!
+        assertEquals(config, restored)
+        assertEquals(WidgetTheme.GLASS, restored.swapped().theme)
+    }
+
+    @Test
     fun `default is kenitra to sale with every train type`() {
         assertEquals("250", WidgetConfig.DEFAULT.origin)
         assertEquals("237", WidgetConfig.DEFAULT.dest)

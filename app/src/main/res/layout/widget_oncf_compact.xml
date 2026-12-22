@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Narrow (2-column) variant: stations stack vertically and the settings gear moves to the
-     launcher's long-press menu, which keeps the route readable at half the width. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- Opacity applies to the glass only. -->
     <ImageView
         android:id="@+id/widget_bg"
         android:layout_width="match_parent"
@@ -23,10 +22,10 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="14dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="4dp">
+            android:paddingStart="10dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="3dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -39,32 +38,31 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold"
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="@string/default_origin"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/header_dest"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
                     android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold"
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="@string/default_dest"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/header_status"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:ellipsize="end"
+                    android:ellipsize="middle"
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="@string/status_loading"
@@ -72,46 +70,67 @@
                     android:textSize="10sp" />
             </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/btn_swap"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_marginStart="2dp"
-                android:background="@drawable/bg_icon_button"
-                android:contentDescription="@string/action_swap"
-                android:padding="6dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_swap"
-                android:tint="@color/text_secondary"
-                tools:ignore="UseAppTint" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-            <ImageButton
-                android:id="@+id/btn_refresh"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="@drawable/bg_icon_button"
-                android:contentDescription="@string/action_refresh"
-                android:padding="7dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_refresh"
-                android:tint="@color/text_primary"
-                tools:ignore="UseAppTint" />
+                <ImageButton
+                    android:id="@+id/btn_swap"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_icon_button"
+                    android:contentDescription="@string/action_swap"
+                    android:padding="5dp"
+                    android:rotation="90"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_swap"
+                    android:tint="@color/text_primary"
+                    tools:ignore="UseAppTint" />
+
+                <ImageButton
+                    android:id="@+id/btn_refresh"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/bg_icon_button"
+                    android:contentDescription="@string/action_refresh"
+                    android:padding="5dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_refresh"
+                    android:tint="@color/text_secondary"
+                    tools:ignore="UseAppTint" />
+            </LinearLayout>
         </LinearLayout>
 
-        <ListView
-            android:id="@+id/train_list"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:cacheColorHint="@android:color/transparent"
-            android:clipToPadding="false"
-            android:divider="@null"
-            android:dividerHeight="0dp"
-            android:listSelector="@android:color/transparent"
-            android:overScrollMode="never"
-            android:paddingBottom="6dp"
-            android:requiresFadingEdge="vertical"
-            android:fadingEdgeLength="14dp"
-            android:scrollbars="none" />
+            android:layout_marginHorizontal="5dp"
+            android:layout_marginBottom="5dp"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/list_surface"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/bg_widget_inset" />
+
+            <ListView
+                android:id="@+id/train_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:cacheColorHint="@android:color/transparent"
+                android:clipToPadding="false"
+                android:divider="@null"
+                android:dividerHeight="0dp"
+                android:fadingEdgeLength="10dp"
+                android:listSelector="@android:color/transparent"
+                android:overScrollMode="never"
+                android:paddingBottom="5dp"
+                android:requiresFadingEdge="vertical"
+                android:scrollbars="none" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>
