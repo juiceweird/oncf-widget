@@ -1,7 +1,6 @@
 # ONCF Widget
 
-An Android home-screen widget showing live train times between **Kénitra** and **Salé Ville**
-(or any other ONCF station pair), with the delays ONCF really knows about.
+An Android home-screen widget showing live train times any two ONCF station, with the delays ONCF really knows about.
 
 Private project — built in the cloud by GitHub Actions; the signed APK is attached to every run.
 
