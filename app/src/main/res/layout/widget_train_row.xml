@@ -14,19 +14,26 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/row_time"
+        <ViewFlipper
+            android:id="@+id/time_motion"
+            style="@style/ClockMotion"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="43dp"
-            android:fontFamily="sans-serif-medium"
-            android:fontFeatureSettings="tnum"
-            android:includeFontPadding="false"
-            android:letterSpacing="-0.02"
-            android:maxLines="1"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            tools:text="18:43" />
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/row_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="43dp"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.02"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                tools:text="18:43" />
+        </ViewFlipper>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -58,19 +65,26 @@
                 tools:text="Al Atlas 128" />
         </LinearLayout>
 
-        <Chronometer
-            android:id="@+id/row_countdown"
+        <ViewFlipper
+            android:id="@+id/countdown_motion"
+            style="@style/ClockMotion"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif"
-            android:fontFeatureSettings="tnum"
-            android:format="@string/countdown_format"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp"
-            tools:text="in 12:34" />
+            android:layout_height="wrap_content">
+
+            <Chronometer
+                android:id="@+id/row_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif"
+                android:fontFeatureSettings="tnum"
+                android:format="@string/countdown_format"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                tools:text="in 12:34" />
+        </ViewFlipper>
     </LinearLayout>
 
     <!-- A long delay can use the entire width, even on a two-column widget. -->

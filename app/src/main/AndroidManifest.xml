@@ -60,6 +60,11 @@
             android:name=".widget.AlarmReceiver"
             android:exported="false" />
 
+        <service
+            android:name=".widget.RefreshJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
+
         <!-- Re-arm the after-departure check after a reboot or an app update. -->
         <receiver
             android:name=".widget.BootReceiver"
@@ -69,11 +74,5 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-
-        <!-- Serves the scrollable list of departures to the widget. -->
-        <service
-            android:name=".widget.TrainListService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>
 </manifest>

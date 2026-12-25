@@ -3,6 +3,7 @@ package io.github.juiceweird.oncfwidget.widget
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import io.github.juiceweird.oncfwidget.data.Snapshot
 
 /**
  * AlarmManager forgets alarms across reboots and app updates, so re-arm the after-departure
@@ -18,7 +19,11 @@ class BootReceiver : BroadcastReceiver() {
                 val store = WidgetStore(context)
                 val appContext = context.applicationContext
                 for (widgetId in WidgetViews.placedWidgetIds(appContext)) {
-                    RecheckScheduler.schedule(appContext, widgetId, store.snapshot(widgetId)?.nextExpectedMs)
+                    val config = store.config(widgetId) ?: continue
+                    val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
+                    // The widget service needs a complete baseline after a reboot or app update.
+                    WidgetViews.update(appContext, widgetId, config, snapshot)
+                    RecheckScheduler.schedule(appContext, widgetId, snapshot.nextExpectedMs)
                 }
             }
         }

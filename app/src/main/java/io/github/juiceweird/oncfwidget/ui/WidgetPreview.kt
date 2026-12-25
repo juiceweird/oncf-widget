@@ -19,7 +19,7 @@ import io.github.juiceweird.oncfwidget.widget.WidgetRows
 import io.github.juiceweird.oncfwidget.widget.WidgetViews
 import kotlin.math.roundToInt
 
-/** A local rendering of the draft. It never connects to the widget service or writes settings. */
+/** A local rendering of the draft. Rendering never writes settings. */
 internal class WidgetPreview(
     private val host: FrameLayout,
     widgetId: Int,

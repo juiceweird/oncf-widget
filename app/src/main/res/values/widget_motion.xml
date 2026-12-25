@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="RefreshMotion" parent="@android:style/Widget.ProgressBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:indeterminate">true</item>
+        <item name="android:indeterminateDrawable">@drawable/refresh_rotation</item>
+        <item name="android:indeterminateDuration">850</item>
+        <item name="android:interpolator">@android:anim/linear_interpolator</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="ClockMotion">
+        <item name="android:autoStart">false</item>
+        <item name="android:animateFirstView">true</item>
+        <item name="android:inAnimation">@anim/widget_number_in</item>
+    </style>
+</resources>

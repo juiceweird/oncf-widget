@@ -4,7 +4,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
-import androidx.work.WorkManager
 import io.github.juiceweird.oncfwidget.data.Snapshot
 
 /**
@@ -20,11 +19,9 @@ class OncfWidgetProvider : AppWidgetProvider() {
             val existing = store.config(widgetId)
             val config = existing ?: WidgetConfig.DEFAULT.also { store.saveConfig(widgetId, it) }
             val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
-            WidgetViews.update(context, widgetId, config, snapshot)
-            // Only a widget that has just been placed gets an automatic first fetch. Every later
-            // onUpdate broadcast (launcher restart, reboot, app update, and even WorkManager
-            // enabling its own receiver after each job) just repaints the stored snapshot:
-            // network refreshes happen on tap or through the single 5-minute alarm.
+            // A launcher or package change can discard the service's cached RemoteViews.
+            // Restore a complete baseline here so subsequent partial updates have a view to merge into.
+            WidgetViews.update(context, widgetId, config, snapshot, refreshing = existing == null)
             if (existing == null) RefreshWorker.enqueue(context, widgetId)
         }
     }
@@ -45,14 +42,10 @@ class OncfWidgetProvider : AppWidgetProvider() {
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         val store = WidgetStore(context)
         for (widgetId in appWidgetIds) {
-            WorkManager.getInstance(context.applicationContext).cancelUniqueWork(RefreshWorker.workName(widgetId))
+            RefreshWorker.cancel(context, widgetId)
             RecheckScheduler.cancel(context, widgetId)
             store.remove(widgetId)
         }
     }
 
-    override fun onDisabled(context: Context) {
-        // Last widget removed from the home screen: stop anything still queued.
-        WorkManager.getInstance(context.applicationContext).cancelAllWorkByTag(RefreshWorker.TAG)
-    }
 }

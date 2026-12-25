@@ -1,69 +1,13 @@
 package io.github.juiceweird.oncfwidget.widget
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.Intent
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import android.widget.RemoteViewsService
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.Brand
 import io.github.juiceweird.oncfwidget.data.DepartureItem
-
-/** Serves the scrollable list of departures for every ONCF widget. */
-class TrainListService : RemoteViewsService() {
-    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =
-        TrainListFactory(applicationContext, intent)
-
-    companion object {
-        const val ACTION_LIST = "io.github.juiceweird.oncfwidget.action.LIST"
-    }
-}
-
-/**
- * Rows are rebuilt from the widget's stored snapshot whenever the launcher asks for fresh data,
- * so a refresh only has to save the snapshot and call notifyAppWidgetViewDataChanged().
- */
-class TrainListFactory(
-    private val context: Context,
-    intent: Intent,
-) : RemoteViewsService.RemoteViewsFactory {
-
-    private val widgetId: Int = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-    private val store = WidgetStore(context)
-    private var rows: List<DepartureItem> = emptyList()
-    private lateinit var renderer: WidgetRows
-
-    override fun onCreate() = Unit
-
-    override fun onDataSetChanged() {
-        val config = store.config(widgetId) ?: WidgetConfig.DEFAULT
-        renderer = WidgetRows(context, config, WidgetViews.widthDp(context, widgetId))
-        val snapshot = store.snapshot(widgetId)
-        rows = if (snapshot == null || snapshot.items.isEmpty()) {
-            // Nothing to show yet, no trains found, or the last attempt failed: one message row.
-            listOf(DepartureItem.message(WidgetViews.emptyMessage(context, snapshot)))
-        } else {
-            snapshot.items
-        }
-    }
-
-    override fun onDestroy() {
-        rows = emptyList()
-    }
-
-    override fun getCount(): Int = rows.size
-
-    override fun getViewAt(position: Int): RemoteViews =
-        renderer.render(rows.getOrNull(position) ?: DepartureItem.message(WidgetViews.emptyMessage(context, null)))
-
-    override fun getLoadingView(): RemoteViews? = null
-    override fun getViewTypeCount(): Int = 3
-    override fun getItemId(position: Int): Long = position.toLong()
-    override fun hasStableIds(): Boolean = false
-}
 
 /** Render the same train list in the launcher and the settings preview. */
 internal class WidgetRows(
@@ -75,10 +19,21 @@ internal class WidgetRows(
     private val fontScale = context.resources.configuration.fontScale
     private val stackedLayout = WidgetViews.needsStackedLayout(width, fontScale)
 
-    fun render(item: DepartureItem): RemoteViews = when (item.kind) {
+    fun collection(rows: List<DepartureItem>, previous: List<DepartureItem>): RemoteViews.RemoteCollectionItems {
+        val before = previous.associateBy { it.rowId }
+        // Keep the same adapter capacity across loading, departures and tomorrow's divider.
+        val builder = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(3)
+        for (item in rows) {
+            val changed = previous.isNotEmpty() && item.clockChangedSince(before[item.rowId])
+            builder.addItem(item.rowId, render(item, changed))
+        }
+        return builder.build()
+    }
+
+    fun render(item: DepartureItem, animateClocks: Boolean = false): RemoteViews = when (item.kind) {
         DepartureItem.KIND_DIVIDER -> dividerRow(item.dividerText)
         DepartureItem.KIND_MESSAGE -> messageRow(item.dividerText)
-        else -> departureRow(item)
+        else -> departureRow(item, animateClocks)
     }
 
     private fun messageRow(text: String): RemoteViews =
@@ -95,7 +50,7 @@ internal class WidgetRows(
             setInt(R.id.divider_line_end, "setBackgroundColor", palette.divider)
         }
 
-    private fun departureRow(item: DepartureItem): RemoteViews {
+    private fun departureRow(item: DepartureItem, animateClocks: Boolean): RemoteViews {
         val brand = Brand.fromKey(item.brand)
         val layout = if (stackedLayout) R.layout.widget_train_row_compact else R.layout.widget_train_row
         val rv = RemoteViews(context.packageName, layout)
@@ -105,8 +60,8 @@ internal class WidgetRows(
         val stacked = stackedLayout && availableSp < 90
         val timeId = if (stacked) R.id.row_time_stacked else R.id.row_time
         if (stackedLayout) {
-            rv.setViewVisibility(R.id.row_time, if (stacked) View.GONE else View.VISIBLE)
-            rv.setViewVisibility(R.id.row_time_stacked, if (stacked) View.VISIBLE else View.GONE)
+            rv.setViewVisibility(R.id.time_motion, if (stacked) View.GONE else View.VISIBLE)
+            rv.setViewVisibility(R.id.stacked_motion, if (stacked) View.VISIBLE else View.GONE)
         } else if (WidgetViews.isCompact(width)) {
             rv.setTextViewTextSize(R.id.row_time, TypedValue.COMPLEX_UNIT_SP, 17f)
             rv.setTextViewTextSize(R.id.row_train, TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -149,6 +104,11 @@ internal class WidgetRows(
         // Set the format before the base so the first frame also has the correct prefix.
         rv.setString(R.id.row_countdown, "setFormat", format)
         rv.setChronometer(R.id.row_countdown, base, format, true)
+        if (animateClocks) {
+            // Show the single child again to run its entrance animation in the launcher.
+            rv.setDisplayedChild(if (stacked) R.id.stacked_motion else R.id.time_motion, 0)
+            rv.setDisplayedChild(R.id.countdown_motion, 0)
+        }
         return rv
     }
 }

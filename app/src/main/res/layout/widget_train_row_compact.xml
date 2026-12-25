@@ -8,16 +8,23 @@
     android:paddingVertical="5dp">
 
     <!-- When the two clocks cannot fit side by side at the user's font scale. -->
-    <TextView
-        android:id="@+id/row_time_stacked"
+    <ViewFlipper
+        android:id="@+id/stacked_motion"
+        style="@style/ClockMotion"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="2dp"
-        android:fontFamily="sans-serif-medium"
-        android:fontFeatureSettings="tnum"
-        android:includeFontPadding="false"
-        android:textSize="16sp"
-        android:visibility="gone" />
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/row_time_stacked"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:textSize="16sp" />
+    </ViewFlipper>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -26,32 +33,46 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/row_time"
+        <ViewFlipper
+            android:id="@+id/time_motion"
+            style="@style/ClockMotion"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
-            android:fontFeatureSettings="tnum"
-            android:includeFontPadding="false"
-            android:letterSpacing="-0.02"
-            android:maxLines="1"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            tools:text="18:43" />
+            android:layout_weight="1">
 
-        <Chronometer
-            android:id="@+id/row_countdown"
+            <TextView
+                android:id="@+id/row_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.02"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                tools:text="18:43" />
+        </ViewFlipper>
+
+        <ViewFlipper
+            android:id="@+id/countdown_motion"
+            style="@style/ClockMotion"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif"
-            android:fontFeatureSettings="tnum"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            tools:text="in 12:34" />
+            android:layout_height="wrap_content">
+
+            <Chronometer
+                android:id="@+id/row_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                tools:text="in 12:34" />
+        </ViewFlipper>
     </LinearLayout>
 
     <LinearLayout

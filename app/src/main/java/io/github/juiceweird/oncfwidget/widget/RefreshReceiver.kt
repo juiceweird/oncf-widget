@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.ContextCompat
 import io.github.juiceweird.oncfwidget.data.Snapshot
 
 /**
@@ -18,15 +17,15 @@ class RefreshReceiver : BroadcastReceiver() {
         val widgetId = intent.getIntExtra(EXTRA_WIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         val store = WidgetStore(context)
-        val pending = goAsync()
-        val done = Runnable { pending.finish() }
-
         when (intent.action) {
             ACTION_REFRESH -> {
                 val config = store.config(widgetId) ?: WidgetConfig.DEFAULT
-                val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
-                WidgetViews.update(context, widgetId, config, snapshot, refreshing = true)
-                RefreshWorker.enqueue(context, widgetId).result.addListener(done, ContextCompat.getMainExecutor(context))
+                // Keep the current view untouched while fetching. The completed job publishes
+                // the changed entries and freshness line together.
+                if (!RefreshWorker.enqueue(context, widgetId)) {
+                    val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
+                    WidgetViews.finishRefresh(context, widgetId, config, snapshot, snapshot)
+                }
             }
 
             ACTION_SWAP -> {
@@ -36,10 +35,12 @@ class RefreshReceiver : BroadcastReceiver() {
                 val placeholder = Snapshot(origin = config.origin, dest = config.dest)
                 store.saveSnapshot(widgetId, placeholder)
                 WidgetViews.update(context, widgetId, config, placeholder, refreshing = true)
-                RefreshWorker.enqueue(context, widgetId).result.addListener(done, ContextCompat.getMainExecutor(context))
+                if (!RefreshWorker.enqueue(context, widgetId)) {
+                    WidgetViews.finishRefresh(context, widgetId, config, placeholder, placeholder)
+                }
             }
 
-            else -> pending.finish()
+            else -> Unit
         }
     }
 

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/btn_refresh"
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_icon_button"
+    android:contentDescription="@string/action_refresh"
+    android:focusable="true"
+    android:padding="8dp">
+
+    <ImageView
+        android:id="@+id/refresh_icon"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_refresh" />
+
+    <!-- The widget's text colour can differ from the launcher's night mode. -->
+    <ProgressBar
+        android:id="@+id/refresh_light"
+        style="@style/RefreshMotion"
+        android:indeterminateTint="@android:color/white" />
+
+    <ProgressBar
+        android:id="@+id/refresh_dark"
+        style="@style/RefreshMotion"
+        android:indeterminateTint="@color/text_primary_light" />
+</FrameLayout>

@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.ContextCompat
 
 /**
  * Schedules the one background refresh the widget is allowed to do: a silent check five minutes
@@ -68,16 +67,12 @@ object RecheckScheduler {
     }
 }
 
-/** Wakes up at the scheduled time and hands the refresh to WorkManager. */
+/** Wakes up at the scheduled time and hands the refresh to JobScheduler. */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val widgetId = intent.getIntExtra(RefreshReceiver.EXTRA_WIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        val pending = goAsync()
-        RefreshWorker.enqueue(context, widgetId).result.addListener(
-            { pending.finish() },
-            ContextCompat.getMainExecutor(context),
-        )
+        RefreshWorker.enqueue(context, widgetId)
     }
 
     companion object {

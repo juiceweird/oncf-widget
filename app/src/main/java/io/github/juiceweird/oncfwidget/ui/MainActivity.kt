@@ -16,7 +16,6 @@ import com.google.android.material.button.MaterialButton
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.DepartureItem
 import io.github.juiceweird.oncfwidget.data.FetchState
-import io.github.juiceweird.oncfwidget.data.Snapshot
 import io.github.juiceweird.oncfwidget.data.StationCatalog
 import io.github.juiceweird.oncfwidget.widget.RefreshWorker
 import io.github.juiceweird.oncfwidget.widget.RecheckScheduler
@@ -141,9 +140,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refresh(widgetId: Int) {
-        val config = store.config(widgetId) ?: WidgetConfig.DEFAULT
-        val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
-        WidgetViews.update(this, widgetId, config, snapshot, refreshing = true)
         RefreshWorker.enqueue(this, widgetId)
         Toast.makeText(this, R.string.toast_refreshing, Toast.LENGTH_SHORT).show()
     }

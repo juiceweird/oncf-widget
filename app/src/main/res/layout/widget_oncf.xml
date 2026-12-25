@@ -80,17 +80,10 @@
                 </LinearLayout>
             </FrameLayout>
 
-            <ImageButton
-                android:id="@+id/btn_refresh"
+            <include
+                layout="@layout/widget_refresh"
                 android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_button"
-                android:contentDescription="@string/action_refresh"
-                android:padding="8dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_refresh"
-                android:tint="@color/text_secondary"
-                tools:ignore="UseAppTint" />
+                android:layout_height="40dp" />
 
             <ImageButton
                 android:id="@+id/btn_settings"
@@ -165,12 +158,15 @@
                     android:clipToPadding="false"
                     android:divider="@null"
                     android:dividerHeight="0dp"
-                    android:fadingEdgeLength="10dp"
                     android:listSelector="@android:color/transparent"
-                    android:overScrollMode="never"
+                    android:overScrollMode="ifContentScrolls"
                     android:paddingBottom="5dp"
-                    android:requiresFadingEdge="vertical"
-                    android:scrollbars="none" />
+                    android:requiresFadingEdge="none"
+                    android:scrollbarStyle="insideOverlay"
+                    android:scrollbarFadeDuration="250"
+                    android:scrollbarDefaultDelayBeforeFade="300"
+                    android:fadeScrollbars="true"
+                    android:scrollbars="vertical" />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>

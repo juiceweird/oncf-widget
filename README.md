@@ -1,130 +1,72 @@
 # ONCF Widget
 
-An Android home-screen widget showing live train times between **Kénitra** and **Salé Ville**
-(or any other ONCF station pair), with the delays ONCF really knows about.
+Live ONCF departures on your Android home screen. Choose a station pair, see direct trains and reported delays, and keep a countdown in view.
 
-Private project — built in the cloud by GitHub Actions; the signed APK is attached to every run.
+**[Download the signed APK · v1.3](releases/oncf-widget-v1.3.apk)**
 
-## What it does
+Android 13 or newer. This is an unofficial project and is not affiliated with ONCF.
 
-- **Resizable widget** — 4×2 by default, and it can shrink to **2 tiles wide** so it sits beside
-  another widget. The two-column layout puts the time, train and countdown on one line when
-  space allows and stacks them at smaller widths or larger font sizes. Light mode always uses
-  dark text. Below 50% opacity the compact dark widget can also use dark text on bright wallpaper.
-  A vertically scrollable list shows the next 12 direct trains, sorted by
-  expected departure; when today runs out, a **Tomorrow** divider tops the list up with the next
-  day's first trains.
-- **Swap button** flips the direction (Kénitra → Salé Ville ⇄ Salé Ville → Kénitra) and refreshes.
-- **Real delays**: every row shows the expected departure time (in amber when delayed), a small
-  `was 18:00 · +13 min` line, a live countdown (`in 12:34`, ticking in the launcher), and the
-  train number with a slim colour marker — TNR `#4A20AA`, Al Atlas `#F87820`, Al Boraq `#E82030`.
-- **Refresh only when you ask**: tapping the refresh icon is the only regular refresh. In addition
-  the widget does **one silent check 5 minutes after the next train's expected departure** —
-  ONCF often posts a delay a few minutes after the train should have left — and re-arms itself
-  for the following train. No polling, no wake-on-unlock, no background service.
-- **Any station pair**: both stations are picked from a bundled list of all 154 ONCF stations
-  (shown with French accents, e.g. Kénitra, Salé Ville, Fès) and searched in French, English or
-  Arabic. Each train type (TNR / Al Atlas / Al Boraq) can be hidden; unknown train types ONCF
-  returns for other routes are always shown.
-- **One UI styling** pairs a bold route header with a rounded inset timetable. The countdowns
-  align on the right, and delayed trains stand out in amber. Each widget has its own **theme**
-  (Auto / Light / Dark / Glass) and **opacity** (20–100%). Selecting Glass starts at 20% with
-  white text over a translucent white background. At 50% and above the text switches to dark
-  for readability. The app screens use Material You dynamic colour.
-- **Settings on long-press**: long-pressing the widget in the launcher shows a **Settings** entry
-  next to Resize / Remove, opening that widget's settings; the gear icon in the header and the
-  widget cards in the app do the same.
-- **Widget preview** stays visible above the settings as you edit. It uses the widget's current
-  size and saved departures. When the route or filters have no matching data, it shows labelled
-  sample times. Previewing changes never fetches trains or changes the home screen.
-- English UI, Android 13+ (API 33) only, no ads, no accounts, no proxy.
+## Screenshots
 
-## Using it
+| Home-screen widget | App | Widget settings |
+| --- | --- | --- |
+| <img src="docs/screenshots/home-widget.png" width="230" alt="Compact ONCF widget showing departures and countdowns"> | <img src="docs/screenshots/app-home.png" width="230" alt="App screen with saved widgets"> | <img src="docs/screenshots/widget-settings.png" width="230" alt="Widget settings with live preview and appearance controls"> |
 
-1. Download the APK from the latest **Actions** run (artifact `oncf-widget-apk`) and copy it to the
-   phone, then open it to install. Updates install in place: every build, debug or release, is
-   signed with the same committed keystore.
-2. Open **ONCF Widget** and tap **Add widget to home screen**, or long-press the home screen →
-   Widgets → ONCF Widget. It immediately shows Kénitra → Salé Ville.
-3. Tap the list to scroll; use the header buttons to swap direction, refresh, or open settings.
-   Drag the widget's edges or corner to resize it — down to 2 columns wide. In the narrow layout
-   the gear is hidden; long-press the widget → **Settings** instead.
-4. **Widget settings** (long-press the widget → Settings, the widget's gear, or the app's widget
-   cards): choose the two stations, swap them, tick which train types to show, pick the
-   light/dark theme (or Auto to follow the phone) and drag the opacity slider. Tap **Save** to
-   apply the preview or **Cancel** to keep your current settings.
+## Install
 
-## How the data works
+1. Download the APK above and open it on your phone.
+2. If Android asks, allow your browser or file manager to install apps from that source.
+3. Open **ONCF Widget** and tap **Add widget to home screen**, or add it from your launcher’s widget picker.
 
-- Timetable: `POST https://www.oncf-voyages.ma/mobile/schedule` for today (and tomorrow when today
-  has fewer than 12 trains left). Only single-segment itineraries between the two chosen stations
-  are kept, so trains requiring a change never show up.
-- Live delays: `POST https://www.oncf-voyages.ma/mobile/DepartingTrains` for the departure station,
-  joined to the timetable by train number. A train counts as delayed when its rounded delay is
-  ≥ 2 minutes (a one-minute wobble is treated as on time); delays over 6 hours are ignored as bad
-  data.
-- If the official host cannot be reached, the same requests are retried against
-  `https://shortora.duckdns.org/oncf`, a mirror of the same API paths.
-- A train stays listed for 5 minutes after its expected departure, and up to 30 minutes while
-  ONCF's live board still lists it.
-- Scheduling: a single `AlarmManager.setAndAllowWhileIdle` alarm per widget fires 5 minutes after
-  the next expected departure and hands a refresh to WorkManager. It is re-armed by every
-  refresh and after reboot / app update. Doze may delay it slightly; minute accuracy is not needed.
-- If a refresh fails, the last good list for the same direction stays on screen with an amber
-  "Update failed · updated HH:mm" note.
+The default route is Kénitra → Salé Ville. Existing installations signed with the project key can update in place.
 
-## Building
+## Using the widget
 
-Requirements: JDK 17+ (CI uses 21) and the Android SDK with platform 35.
+- **Scroll** the departure list to see upcoming direct trains. A Tomorrow divider separates the next day’s departures.
+- **Swap** the route with the arrows in the header.
+- **Refresh** with the circular arrow. Current entries stay visible while the app checks for changes.
+- **Configure** from the app’s Edit button, the widget’s gear, or the launcher’s long-press Settings action. The gear is hidden on narrow widgets.
 
-```sh
-./gradlew testDebugUnitTest        # Unit tests include layout choices and captured ONCF responses
-./gradlew assembleRelease          # signed APK → app/build/outputs/apk/release/app-release.apk
-```
+Resize the widget down to two columns. In settings, choose stations, filter train types, and adjust the theme and opacity. The preview shows changes before you save.
 
-`./gradlew` on Windows is `gradlew.bat`. `local.properties` (SDK path) is machine-local and not
-committed; CI sets up the SDK itself.
+## Departure information
 
-### Why is the keystore in the repository?
+Each row shows the expected departure, train number and a live countdown. Delays of at least two minutes appear in amber with the scheduled time. The list contains up to 12 direct departures and can include tomorrow’s trains.
 
-`keystore/oncf-widget.p12` and `keystore.properties` are committed on purpose. This is a private
-repository and the whole point is that GitHub Actions can sign every build with the same key, so
-each new APK installs over the previous one without uninstalling. The key is not used for
-anything else and should never be reused for a public app.
+The app combines ONCF’s timetable and live departure board. It retries through the configured mirror if the official host is unavailable. If a refresh fails, the last available list for the route stays visible with an update warning.
 
-## Project layout
+The widget checks manually on refresh and schedules one silent check five minutes after the next expected departure. Android may delay that check. There is no periodic polling.
 
-```
-app/src/main/java/io/github/juiceweird/oncfwidget/
-  OncfApp.kt                 Material You dynamic colour for activities
-  data/                      ONCF client and parsing (pure logic, unit-tested)
-    OncfApi.kt               schedule + live board requests, official host then mirror
-    ScheduleParser.kt        timetable JSON → direct legs
-    BoardParser.kt           live board JSON → expected times, handles midnight rollover
-    DeparturePlanner.kt      joins board to timetable, filters, grace period, Tomorrow divider
-    Snapshot.kt              compact JSON model stored per widget
-    StationCatalog.kt        154 stations, accent/Arabic-insensitive search
-  widget/                    Android plumbing
-    OncfWidgetProvider.kt    widget lifecycle
-    RefreshReceiver.kt       refresh / swap button taps
-    RefreshWorker.kt         WorkManager job: fetch, plan, save, repaint, re-arm
-    RecheckScheduler.kt      the single 5-minutes-after-departure alarm
-    TrainListService.kt      RemoteViews list rows and live countdown
-    WidgetViews.kt           header, status line, buttons, wide/compact layout switch
-    WidgetPalette.kt         per-widget light/dark palette and opacity
-    WidgetConfig.kt / WidgetStore.kt
-    BootReceiver.kt          re-arms the alarm after reboot or app update
-  ui/                        MainActivity, WidgetConfigActivity, WidgetPreview, StationPickerActivity
-app/src/main/res/layout/     widget + app layouts
-app/src/main/res/values*/    light and dark palette, strings, theme
-app/src/main/assets/stations.json
-app/src/test/                unit tests and captured ONCF fixtures
-```
+## Build from source
 
-## Notes
+Use JDK 17 or newer and Android SDK Platform 35. CI uses JDK 21.
 
-- Unofficial project, not affiliated with ONCF. It uses the same public endpoints as the ONCF
-  website and app; availability depends on them.
-- The schedule payload carries a `+00:00` offset that ONCF does not actually mean: timetable
-  times are treated as Morocco wall-clock time (`Africa/Casablanca`).
-- Unit tests run against real payloads captured on 2026-12-20 (`app/src/test/resources/fixtures`).
+~~~sh
+./gradlew testDebugUnitTest
+./gradlew assembleRelease
+~~~
+
+On Windows, use `gradlew.bat`. Set the SDK location in your local `local.properties` if needed. The release APK is written to `app/build/outputs/apk/release/app-release.apk`.
+
+The repository currently contains the signing keystore and its configuration. Because this repository is public, the signing key is exposed and cannot establish the authenticity of future updates. Use a new private signing key for public distribution. Changing keys requires a fresh install for devices using the old key.
+
+## Release
+
+The checked-in [v1.3 APK](releases/oncf-widget-v1.3.apk) is a signed release build.
+
+SHA-256
+
+~~~text
+41ec4e325329a0d1901c9ca75e01ae842dfb06c012708296aad56857c8d8dba8
+~~~
+
+GitHub Actions also runs the unit tests and uploads a signed APK as the `oncf-widget-apk` artifact on pushes to main or manual runs.
+
+## Project guide
+
+- `app/src/main/java/.../data/` handles API requests, station search, parsing and departure planning.
+- `app/src/main/java/.../widget/` manages widget rendering, refresh jobs, saved snapshots and departure checks.
+- `app/src/main/java/.../ui/` contains the app, station picker and settings preview.
+- `app/src/test/` contains unit tests and captured ONCF response fixtures.
+
+Timetable times are interpreted in the `Africa/Casablanca` time zone.
