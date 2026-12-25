@@ -2,7 +2,7 @@
 
 Live ONCF departures on your Android home screen. Choose a station pair, see direct trains and reported delays, and keep a countdown in view.
 
-**[Download the signed APK · v1.3](releases/oncf-widget-v1.3.apk)**
+**[Download the signed APK · v1.4](https://github.com/juiceweird/oncf-widget/releases/download/v1.4/oncf-widget-v1.4.apk)**
 
 Android 13 or newer. This is an unofficial project and is not affiliated with ONCF.
 
@@ -18,7 +18,7 @@ Android 13 or newer. This is an unofficial project and is not affiliated with ON
 2. If Android asks, allow your browser or file manager to install apps from that source.
 3. Open **ONCF Widget** and tap **Add widget to home screen**, or add it from your launcher’s widget picker.
 
-The default route is Kénitra → Salé Ville. Existing installations signed with the project key can update in place.
+The default route is Kénitra → Salé Ville. Version 1.4 uses a new signing key. Uninstall versions signed with the old key before installing 1.4. This removes the old app settings and widgets.
 
 ## Using the widget
 
@@ -48,19 +48,27 @@ Use JDK 17 or newer and Android SDK Platform 35. CI uses JDK 21.
 
 On Windows, use `gradlew.bat`. Set the SDK location in your local `local.properties` if needed. The release APK is written to `app/build/outputs/apk/release/app-release.apk`.
 
-The repository currently contains the signing keystore and its configuration. Because this repository is public, the signing key is exposed and cannot establish the authenticity of future updates. Use a new private signing key for public distribution. Changing keys requires a fresh install for devices using the old key.
+Release signing requires a private keystore. Local builds read `~/.oncf-widget-signing/signing.properties` when present. You can also supply `ONCF_KEYSTORE_PATH`, `ONCF_KEYSTORE_PASSWORD`, `ONCF_KEY_ALIAS` and optionally `ONCF_KEY_PASSWORD` as environment variables.
+
+GitHub Actions reconstructs the keystore in the runner’s temporary directory using the encrypted `ONCF_KEYSTORE_BASE64`, `ONCF_KEYSTORE_PASSWORD` and `ONCF_KEY_ALIAS` secrets. The key password defaults to the store password. Keep a secure backup of the private keystore and password.
 
 ## Release
 
-The checked-in [v1.3 APK](releases/oncf-widget-v1.3.apk) is a signed release build.
+[ONCF Widget v1.4](https://github.com/juiceweird/oncf-widget/releases/tag/v1.4) uses the replacement signing key. The old key was publicly exposed in repository history and must never be used again.
 
-SHA-256
+APK SHA-256
 
 ~~~text
-41ec4e325329a0d1901c9ca75e01ae842dfb06c012708296aad56857c8d8dba8
+9228b7f40574866f7bec4b2a4b5b6e342ba3ceec44676f024ee60e6a81f9cd62
 ~~~
 
-GitHub Actions also runs the unit tests and uploads a signed APK as the `oncf-widget-apk` artifact on pushes to main or manual runs.
+Signing certificate SHA-256
+
+~~~text
+2d17d621b6a5196c5bf302f826335a98938824ebfd1aeb5bbfe3fa614975e596
+~~~
+
+GitHub Actions runs tests and uploads the signed `oncf-widget-apk` artifact on pushes to main or manual runs.
 
 ## Project guide
 

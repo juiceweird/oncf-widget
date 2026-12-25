@@ -36,9 +36,24 @@ jobs:
       - name: Unit tests
         run: ./gradlew --no-daemon --console=plain testDebugUnitTest
 
+      - name: Prepare release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ONCF_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/oncf-release.p12"
+
       - name: Build release APK
-        # Also runs lintVitalRelease and verifies the bundled signing config.
+        env:
+          ONCF_KEYSTORE_PATH: ${{ runner.temp }}/oncf-release.p12
+          ONCF_KEYSTORE_PASSWORD: ${{ secrets.ONCF_KEYSTORE_PASSWORD }}
+          ONCF_KEY_ALIAS: ${{ secrets.ONCF_KEY_ALIAS }}
         run: ./gradlew --no-daemon --console=plain assembleRelease
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/oncf-release.p12"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

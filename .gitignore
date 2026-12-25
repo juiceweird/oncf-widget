@@ -9,3 +9,8 @@ captures/
 .externalNativeBuild/
 .cxx/
 *.log
+*.jks
+*.keystore
+*.p12
+keystore.properties
+signing.properties

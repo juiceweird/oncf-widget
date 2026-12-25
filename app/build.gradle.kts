@@ -5,10 +5,18 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Release credentials live outside the repository or are supplied by CI.
 val keystoreProps = Properties().apply {
-    val f = rootProject.file("keystore.properties")
+    val f = file("${System.getProperty("user.home")}/.oncf-widget-signing/signing.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
+fun signingValue(environment: String, property: String): String? =
+    System.getenv(environment)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(property)
+
+val releaseStore = signingValue("ONCF_KEYSTORE_PATH", "storeFile")
+val releaseStorePassword = signingValue("ONCF_KEYSTORE_PASSWORD", "storePassword")
+val releaseAlias = signingValue("ONCF_KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = signingValue("ONCF_KEY_PASSWORD", "keyPassword") ?: releaseStorePassword
 
 android {
     namespace = "io.github.juiceweird.oncfwidget"
@@ -18,18 +26,16 @@ android {
         applicationId = "io.github.juiceweird.oncfwidget"
         minSdk = 33
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
     }
 
     signingConfigs {
         create("release") {
-            if (keystoreProps.isNotEmpty()) {
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
-            }
+            storeFile = releaseStore?.let { file(it) }
+            storePassword = releaseStorePassword
+            keyAlias = releaseAlias
+            keyPassword = releaseKeyPassword
         }
     }
 
@@ -42,10 +48,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("release")
-        }
-        debug {
-            // Same key as release so moving between debug/release APKs never needs an uninstall.
             signingConfig = signingConfigs.getByName("release")
         }
     }
