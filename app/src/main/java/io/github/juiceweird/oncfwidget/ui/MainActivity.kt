@@ -10,7 +10,6 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import io.github.juiceweird.oncfwidget.R
@@ -43,7 +42,7 @@ class MainActivity : LocalizedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        LanguageChoice.addToolbarAction(this, MENU_LANGUAGE)
+        LanguageChoice.bindToolbarFlags(this)
         applyEdgeToEdge(findViewById(R.id.root))
         store = WidgetStore(this)
         widgetsContainer = findViewById(R.id.widgets_container)
@@ -139,9 +138,5 @@ class MainActivity : LocalizedActivity() {
     private fun refresh(widgetId: Int) {
         RefreshWorker.enqueue(this, widgetId)
         Toast.makeText(this, R.string.toast_refreshing, Toast.LENGTH_SHORT).show()
-    }
-
-    companion object {
-        private const val MENU_LANGUAGE = 1
     }
 }

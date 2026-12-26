@@ -75,7 +75,6 @@
     <string name="pick_default_title">Choisir une gare</string>
     <string name="pick_search_hint">Rechercher une gare ou une ville</string>
     <string name="pick_no_results">Aucune gare ne correspond à « %1$s »</string>
-    <string name="action_language">Langue</string>
     <string name="language_title">Choisissez votre langue</string>
     <string name="language_continue">Continuer</string>
     <string-array name="language_names">

@@ -10,8 +10,38 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-            app:title="@string/app_name"
-        app:titleTextColor="?attr/colorOnSurface" />
+        app:title="@string/app_name"
+        app:titleTextColor="?attr/colorOnSurface">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="8dp"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btn_lang_french"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_language_button"
+                android:contentDescription="@string/language_french"
+                android:scaleType="centerInside"
+                android:tooltipText="@string/language_french"
+                app:srcCompat="@drawable/ic_flag_fr" />
+
+            <ImageButton
+                android:id="@+id/btn_lang_english"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="2dp"
+                android:background="@drawable/bg_language_button"
+                android:contentDescription="@string/language_english"
+                android:scaleType="centerInside"
+                android:tooltipText="@string/language_english"
+                app:srcCompat="@drawable/ic_flag_uk" />
+        </LinearLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <ScrollView
         android:layout_width="match_parent"

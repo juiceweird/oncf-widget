@@ -79,7 +79,8 @@
     <string name="pick_default_title">Choose station</string>
     <string name="pick_search_hint">Search station or city</string>
     <string name="pick_no_results">No station matches “%1$s”</string>
-    <string name="action_language">Language</string>
+    <string name="language_french" translatable="false">Français</string>
+    <string name="language_english" translatable="false">English</string>
     <string name="language_title">Choose your language</string>
     <string name="language_continue">Continue</string>
     <string-array name="language_names">
