@@ -28,6 +28,17 @@
         android:descendantFocusability="blocksDescendants"
         android:importantForAccessibility="noHideDescendants" />
 
+    <TextView
+        android:id="@+id/size_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="6dp"
+        android:text="@string/config_size_note"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone" />
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -62,14 +73,6 @@
                 app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_theme_auto"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="@string/theme_auto" />
-
-                <com.google.android.material.chip.Chip
                     android:id="@+id/chip_theme_light"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
@@ -85,13 +88,6 @@
                     android:checkable="true"
                     android:text="@string/theme_dark" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_theme_glass"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="@string/theme_glass" />
             </com.google.android.material.chip.ChipGroup>
 
             <LinearLayout

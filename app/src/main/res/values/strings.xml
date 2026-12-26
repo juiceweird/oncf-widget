@@ -11,6 +11,7 @@
     <string name="action_settings">Widget settings</string>
     <string name="countdown_format">in %s</string>
     <string name="delay_short">%1$s · +%2$d min</string>
+    <string name="delay_line">était à %1$s · +%2$d min</string>
     <string name="status_loading">Loading…</string>
     <string name="status_refreshing">Refreshing…</string>
     <string name="status_updated">Updated %1$s</string>
@@ -45,6 +46,9 @@
 
     <!-- Widget settings -->
     <string name="config_title">Widget settings</string>
+    <string name="config_add_title">Set up your widget</string>
+    <string name="config_add_to_home">Add to home screen</string>
+    <string name="config_size_note">Android chooses the exact home-screen size. After adding, long-press the widget and drag its handles to resize it.</string>
     <string name="preview_sample">Sample times</string>
     <string name="preview_label">Widget preview</string>
     <string name="config_cancel">Cancel</string>
@@ -55,10 +59,8 @@
     <string name="config_swap">Swap direction</string>
     <string name="config_brands_label">TRAIN TYPES</string>
     <string name="config_appearance_label">APPEARANCE</string>
-    <string name="theme_auto">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="theme_glass">Glass</string>
     <string name="config_opacity_label">OPACITY</string>
     <string name="config_opacity_value">%1$d%%</string>
     <string name="brand_tnr">TNR</string>
@@ -77,4 +79,11 @@
     <string name="pick_default_title">Choose station</string>
     <string name="pick_search_hint">Search station or city</string>
     <string name="pick_no_results">No station matches “%1$s”</string>
+    <string name="action_language">Language</string>
+    <string name="language_title">Choose your language</string>
+    <string name="language_continue">Continue</string>
+    <string-array name="language_names">
+        <item>Français</item>
+        <item>English</item>
+    </string-array>
 </resources>

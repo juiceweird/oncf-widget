@@ -1,6 +1,7 @@
 package io.github.juiceweird.oncfwidget.ui
 
 import android.appwidget.AppWidgetManager
+import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -22,11 +23,11 @@ import kotlin.math.roundToInt
 /** A local rendering of the draft. Rendering never writes settings. */
 internal class WidgetPreview(
     private val host: FrameLayout,
-    widgetId: Int,
+    widgetId: Int?,
     private val snapshot: Snapshot?,
 ) {
     private val context = host.context.applicationContext
-    private val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
+    private val options = widgetId?.let { AppWidgetManager.getInstance(context).getAppWidgetOptions(it) } ?: Bundle()
     private val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 340
     private val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 180
     private val sampleStart = System.currentTimeMillis()
@@ -42,8 +43,8 @@ internal class WidgetPreview(
     fun setOpacity(percent: Int) {
         val previous = displayed ?: return
         val next = previous.copy(opacity = percent)
-        val before = WidgetPalette.forConfig(context, previous, width)
-        val after = WidgetPalette.forConfig(context, next, width)
+        val before = WidgetPalette.forConfig(context, previous)
+        val after = WidgetPalette.forConfig(context, next)
         if (before.copy(opacity = after.opacity) != after) {
             render(next)
             return

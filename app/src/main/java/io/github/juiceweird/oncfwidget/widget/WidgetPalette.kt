@@ -2,7 +2,6 @@ package io.github.juiceweird.oncfwidget.widget
 
 import android.app.WallpaperManager
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -23,35 +22,34 @@ data class WidgetPalette(
     val opacity: Float,
 ) {
     companion object {
-        fun forConfig(context: Context, config: WidgetConfig, width: Int): WidgetPalette {
-            val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
-            val dark = when (config.theme) {
-                WidgetTheme.LIGHT, WidgetTheme.GLASS -> false
-                WidgetTheme.DARK -> true
-                WidgetTheme.AUTO -> night
-            }
+        fun forConfig(context: Context, config: WidgetConfig): WidgetPalette {
+            val dark = config.theme == WidgetTheme.DARK
             val opacity = WidgetConfig.clampOpacity(config.opacity) / 100f
             val background = if (dark) R.drawable.bg_widget_dark else R.drawable.bg_widget_light
-            // Only translucent dark backgrounds adapt to wallpaper brightness.
-            // Light and Glass each have their own foreground rules.
-            val wallpaper = if (dark && WidgetViews.isCompact(width) && opacity < 0.5f) {
-                WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-                    ?.primaryColor?.toArgb()
-            } else null
-            val lightText = when {
-                config.theme == WidgetTheme.GLASS -> opacity < 0.5f
-                wallpaper == null -> dark
-                else -> {
-                    val glass = ContextCompat.getColor(context, R.color.glass_dark)
-                    val surface = ColorUtils.blendARGB(wallpaper, glass, opacity)
-                    ColorUtils.calculateLuminance(surface) < 0.18
+            val surface = if (opacity < 0.8f) {
+                runCatching {
+                    WallpaperManager.getInstance(context)
+                        .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+                        ?.primaryColor?.toArgb()
+                }.getOrNull()?.let { wallpaper ->
+                    val glass = ContextCompat.getColor(
+                        context,
+                        if (dark) R.color.glass_dark else R.color.glass_light,
+                    )
+                    ColorUtils.blendARGB(wallpaper, glass, opacity)
                 }
+            } else null
+            val lightText = surface?.let { ColorUtils.calculateLuminance(it) < 0.18 } ?: dark
+            // Keep the dark list just slightly lighter than its card, even at full opacity.
+            val listSurface = when {
+                dark -> 0x0BFFFFFF
+                lightText || opacity < 0.65f -> 0x27FFFFFF
+                else -> 0x0C000000
             }
             return if (lightText) {
                 WidgetPalette(
                     backgroundRes = background,
-                    listSurface = 0x27FFFFFF,
+                    listSurface = listSurface,
                     textPrimary = Color.WHITE,
                     textSecondary = 0xC2FFFFFF.toInt(),
                     amber = ContextCompat.getColor(context, R.color.delay_amber_dark),
@@ -61,7 +59,7 @@ data class WidgetPalette(
             } else {
                 WidgetPalette(
                     backgroundRes = background,
-                    listSurface = if (opacity < 0.65f) 0x27FFFFFF else 0x0C000000,
+                    listSurface = listSurface,
                     textPrimary = ContextCompat.getColor(context, R.color.text_primary_light),
                     textSecondary = ContextCompat.getColor(context, R.color.text_secondary_light),
                     amber = ContextCompat.getColor(context, R.color.delay_amber_light),

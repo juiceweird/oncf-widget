@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ONCF Widget</string>
+    <string name="widget_description">Horaires des trains et retards ONCF</string>
+
+    <string name="default_origin">Kénitra</string>
+    <string name="default_dest">Salé Ville</string>
+    <string name="action_refresh">Actualiser</string>
+    <string name="action_swap">Inverser le trajet</string>
+    <string name="action_settings">Réglages du widget</string>
+    <string name="countdown_format">dans %s</string>
+    <string name="delay_short">%1$s · +%2$d min</string>
+    <string name="delay_line">était à %1$s · +%2$d min</string>
+    <string name="status_loading">Chargement…</string>
+    <string name="status_refreshing">Actualisation…</string>
+    <string name="status_updated">Mis à jour à %1$s</string>
+    <string name="status_offline">Échec · dernière mise à jour à %1$s</string>
+    <string name="status_error">ONCF est injoignable</string>
+    <string name="empty_loading">Chargement des trains…</string>
+    <string name="empty_error">Touchez Actualiser pour réessayer</string>
+    <string name="empty_none">Aucun train direct aujourd’hui ou demain</string>
+    <string name="divider_tomorrow">Demain</string>
+
+    <string name="main_intro">Les prochains trains et leurs retards ONCF, directement sur votre écran d’accueil. Trains directs uniquement.</string>
+    <string name="action_add_widget">Ajouter le widget à l’écran d’accueil</string>
+    <string name="main_pin_hint">Ajoutez le widget depuis l’écran d’accueil. Appuyez de façon prolongée sur un espace libre, puis choisissez Widgets → ONCF Widget.</string>
+    <string name="main_your_widgets">VOS WIDGETS</string>
+    <string name="main_no_widgets">Aucun widget pour le moment. Ajoutez-en un pour afficher le trajet Kénitra → Salé Ville.</string>
+    <string name="main_footer">Le widget s’actualise quand vous touchez Actualiser, avec une vérification discrète cinq minutes après le prochain départ prévu. Le bouton d’inversion change immédiatement le sens du trajet.</string>
+    <string name="toast_pin_prompt">Confirmez l’ajout du widget</string>
+    <string name="toast_pin_failed">Impossible d’ouvrir la demande d’ajout</string>
+    <string name="toast_pin_unsupported">Appuyez de façon prolongée sur l’écran d’accueil, puis choisissez Widgets → ONCF Widget</string>
+    <string name="toast_refreshing">Actualisation…</string>
+    <string name="card_route">%1$s → %2$s</string>
+    <string name="card_next">Prochain train à %1$s</string>
+    <string name="card_next_delayed">Prochain train à %1$s · +%2$d min</string>
+    <string name="card_none">Aucun train direct dans les prochaines 24 heures</string>
+    <string name="card_loading">En attente de la première actualisation…</string>
+    <string name="card_updated">Mis à jour à %1$s</string>
+    <string name="card_updated_auto">Mis à jour à %1$s · vérification à %2$s</string>
+    <string name="card_auto">Vérification prévue à %1$s</string>
+    <string name="card_never">Jamais actualisé</string>
+    <string name="card_edit">Modifier</string>
+
+    <string name="config_title">Réglages du widget</string>
+    <string name="config_add_title">Configurer votre widget</string>
+    <string name="config_add_to_home">Ajouter à l’écran d’accueil</string>
+    <string name="config_size_note">Android choisit la taille exacte sur l’écran d’accueil. Après l’ajout, maintenez le widget appuyé et faites glisser ses poignées pour le redimensionner.</string>
+    <string name="preview_sample">Horaires indicatifs</string>
+    <string name="preview_label">Aperçu du widget</string>
+    <string name="config_cancel">Annuler</string>
+    <string name="config_route_label">TRAJET</string>
+    <string name="route_to">→ %1$s</string>
+    <string name="config_from">DÉPART</string>
+    <string name="config_to">ARRIVÉE</string>
+    <string name="config_swap">Inverser le trajet</string>
+    <string name="config_brands_label">TYPES DE TRAINS</string>
+    <string name="config_appearance_label">APPARENCE</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="config_opacity_label">OPACITÉ</string>
+    <string name="config_opacity_value">%1$d %%</string>
+    <string name="brand_tnr">TNR</string>
+    <string name="brand_atlas">Al Atlas</string>
+    <string name="brand_boraq">Al Boraq</string>
+    <string name="config_save">Enregistrer</string>
+    <string name="config_note_refresh">Le widget s’actualise lorsque vous touchez l’icône, puis effectue une vérification discrète cinq minutes après le prochain départ prévu. ONCF publie parfois un retard après le départ.</string>
+    <string name="config_note_filter">Trains directs uniquement. Les autres types de trains fournis par ONCF restent affichés.</string>
+    <string name="error_same_station">Choisissez deux gares différentes</string>
+    <string name="error_no_brand">Sélectionnez au moins un type de train</string>
+    <string name="toast_widget_gone">Ce widget n’est plus sur l’écran d’accueil</string>
+
+    <string name="pick_origin_title">Choisir la gare de départ</string>
+    <string name="pick_dest_title">Choisir la gare d’arrivée</string>
+    <string name="pick_default_title">Choisir une gare</string>
+    <string name="pick_search_hint">Rechercher une gare ou une ville</string>
+    <string name="pick_no_results">Aucune gare ne correspond à « %1$s »</string>
+    <string name="action_language">Langue</string>
+    <string name="language_title">Choisissez votre langue</string>
+    <string name="language_continue">Continuer</string>
+    <string-array name="language_names">
+        <item>Français (par défaut)</item>
+        <item>English</item>
+    </string-array>
+</resources>

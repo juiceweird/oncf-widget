@@ -19,7 +19,7 @@ import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.StationCatalog
 
 /** Searchable list of ONCF stations (French, English and Arabic names). */
-class StationPickerActivity : AppCompatActivity() {
+class StationPickerActivity : LocalizedActivity() {
 
     private lateinit var catalog: StationCatalog
     private lateinit var adapter: ArrayAdapter<StationCatalog.Station>

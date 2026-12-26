@@ -19,7 +19,7 @@
 
     <!-- Glass card and text colours used by the widget's own light/dark switch. -->
     <color name="glass_light">#FFFFFF</color>
-    <color name="glass_dark">#0C0C0D</color>
+    <color name="glass_dark">#1C1C1D</color>
     <color name="text_primary_light">#292A2D</color>
     <color name="text_secondary_light">#484A4F</color>
     <color name="delay_amber_light">#8B4000</color>

@@ -6,13 +6,15 @@ import org.json.JSONObject
 
 /** How the widget paints its glass card. */
 enum class WidgetTheme(val key: String) {
-    AUTO("auto"),
     LIGHT("light"),
-    DARK("dark"),
-    GLASS("glass");
+    DARK("dark");
 
     companion object {
-        fun fromKey(key: String?): WidgetTheme = entries.firstOrNull { it.key == key } ?: AUTO
+        // Existing widgets used auto and glass keys. They now migrate to the One UI light glass.
+        fun fromKey(key: String?): WidgetTheme = when (key) {
+            DARK.key -> DARK
+            else -> LIGHT
+        }
     }
 }
 
@@ -24,7 +26,7 @@ data class WidgetConfig(
     val origin: String,
     val dest: String,
     val brands: Set<Brand>,
-    val theme: WidgetTheme = WidgetTheme.AUTO,
+    val theme: WidgetTheme = WidgetTheme.LIGHT,
     val opacity: Int = DEFAULT_OPACITY,
 ) {
     fun swapped(): WidgetConfig = copy(origin = dest, dest = origin)
@@ -55,7 +57,7 @@ data class WidgetConfig(
         }
 
         /** Kénitra -> Salé Ville with every train type, used for a freshly placed widget. */
-        val DEFAULT = WidgetConfig(origin = "250", dest = "237", brands = ALL_BRANDS)
+        val DEFAULT = WidgetConfig(origin = "250", dest = "237", brands = ALL_BRANDS, theme = WidgetTheme.LIGHT)
 
         fun fromJson(text: String): WidgetConfig? = try {
             val o = JSONObject(text)

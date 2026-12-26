@@ -11,11 +11,12 @@ import org.junit.Test
 class WidgetConfigTest {
 
     @Test
-    fun `glass keeps its distinct appearance when saved or swapped`() {
-        val config = WidgetConfig.DEFAULT.copy(theme = WidgetTheme.GLASS, opacity = 20)
+    fun `light glass keeps its opacity when saved or swapped`() {
+        val config = WidgetConfig.DEFAULT.copy(opacity = 20)
         val restored = WidgetConfig.fromJson(config.toJson())!!
         assertEquals(config, restored)
-        assertEquals(WidgetTheme.GLASS, restored.swapped().theme)
+        assertEquals(WidgetTheme.LIGHT, restored.swapped().theme)
+        assertEquals(20, restored.swapped().opacity)
     }
 
     @Test
@@ -23,7 +24,7 @@ class WidgetConfigTest {
         assertEquals("250", WidgetConfig.DEFAULT.origin)
         assertEquals("237", WidgetConfig.DEFAULT.dest)
         assertEquals(setOf(Brand.TNR, Brand.AL_ATLAS, Brand.AL_BORAQ), WidgetConfig.DEFAULT.brands)
-        assertEquals(WidgetTheme.AUTO, WidgetConfig.DEFAULT.theme)
+        assertEquals(WidgetTheme.LIGHT, WidgetConfig.DEFAULT.theme)
         assertEquals(70, WidgetConfig.DEFAULT.opacity)
         assertTrue(Brand.OTHER !in WidgetConfig.ALL_BRANDS)
     }
@@ -54,11 +55,17 @@ class WidgetConfigTest {
     @Test
     fun `theme and opacity have safe defaults and limits`() {
         val legacy = WidgetConfig.fromJson("""{"origin":"250","dest":"237"}""")!!
-        assertEquals(WidgetTheme.AUTO, legacy.theme)
+        assertEquals(WidgetTheme.LIGHT, legacy.theme)
         assertEquals(WidgetConfig.DEFAULT_OPACITY, legacy.opacity)
 
         val unknown = WidgetConfig.fromJson("""{"origin":"250","dest":"237","theme":"neon"}""")!!
-        assertEquals(WidgetTheme.AUTO, unknown.theme)
+        assertEquals(WidgetTheme.LIGHT, unknown.theme)
+
+        for (oldTheme in listOf("auto", "glass")) {
+            val saved = WidgetConfig.fromJson("""{"origin":"250","dest":"237","theme":"$oldTheme","opacity":35}""")!!
+            assertEquals(WidgetTheme.LIGHT, saved.theme)
+            assertEquals(35, saved.opacity)
+        }
 
         assertEquals(WidgetConfig.MIN_OPACITY, WidgetConfig.fromJson("""{"origin":"250","dest":"237","opacity":0}""")!!.opacity)
         assertEquals(WidgetConfig.MAX_OPACITY, WidgetConfig.fromJson("""{"origin":"250","dest":"237","opacity":999}""")!!.opacity)

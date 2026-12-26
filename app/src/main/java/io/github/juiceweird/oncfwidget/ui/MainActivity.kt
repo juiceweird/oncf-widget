@@ -27,7 +27,7 @@ import io.github.juiceweird.oncfwidget.widget.WidgetViews
  * Opened from the app icon: lets you place the widget and lists every widget currently on the
  * home screen so each one can be edited or refreshed.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : LocalizedActivity() {
 
     private lateinit var store: WidgetStore
     private lateinit var widgetsContainer: LinearLayout
@@ -43,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        LanguageChoice.addToolbarAction(this, MENU_LANGUAGE)
         applyEdgeToEdge(findViewById(R.id.root))
         store = WidgetStore(this)
         widgetsContainer = findViewById(R.id.widgets_container)
@@ -75,14 +76,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun addWidget() {
-        val manager = AppWidgetManager.getInstance(this)
-        if (manager.isRequestPinAppWidgetSupported) {
-            val requested = manager.requestPinAppWidget(WidgetViews.provider(this), null, null)
-            val message = if (requested) R.string.toast_pin_prompt else R.string.toast_pin_failed
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-        } else {
-            Toast.makeText(this, R.string.toast_pin_unsupported, Toast.LENGTH_LONG).show()
-        }
+        startActivity(
+            Intent(this, WidgetConfigActivity::class.java)
+                .putExtra(WidgetConfigActivity.EXTRA_PRE_PIN, true)
+        )
     }
 
     private fun renderWidgets() {
@@ -142,5 +139,9 @@ class MainActivity : AppCompatActivity() {
     private fun refresh(widgetId: Int) {
         RefreshWorker.enqueue(this, widgetId)
         Toast.makeText(this, R.string.toast_refreshing, Toast.LENGTH_SHORT).show()
+    }
+
+    companion object {
+        private const val MENU_LANGUAGE = 1
     }
 }

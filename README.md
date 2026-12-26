@@ -2,9 +2,11 @@
 
 Live ONCF departures on your Android home screen. Choose a station pair, see direct trains and reported delays, and keep a countdown in view.
 
-**[Download the signed APK · v1.4](https://github.com/juiceweird/oncf-widget/releases/download/v1.4/oncf-widget-v1.4.apk)**
+**[Download the signed APK · v1.5](https://github.com/juiceweird/oncf-widget/releases/download/v1.5/oncf-widget-v1.5.apk)**
 
 Android 13 or newer. This is an unofficial project and is not affiliated with ONCF.
+
+The app is available in French and English. French is selected by default the first time you open it. Change the language from the main screen toolbar.
 
 ## Screenshots
 
@@ -16,9 +18,18 @@ Android 13 or newer. This is an unofficial project and is not affiliated with ON
 
 1. Download the APK above and open it on your phone.
 2. If Android asks, allow your browser or file manager to install apps from that source.
-3. Open **ONCF Widget** and tap **Add widget to home screen**, or add it from your launcher’s widget picker.
+3. Open **ONCF Widget** and tap **Add widget to home screen**. Choose your route and appearance, then confirm placement in Android. You can also add it from your launcher’s widget picker.
 
-The default route is Kénitra → Salé Ville. Version 1.4 uses a new signing key. Uninstall versions signed with the old key before installing 1.4. This removes the old app settings and widgets.
+The default route is Kénitra → Salé Ville. Version 1.4 introduced the current signing key. Version 1.5 updates version 1.4 in place. If you have a version older than 1.4, uninstall it before installing version 1.5. Uninstalling clears the old app settings and widgets.
+
+## Installation en français
+
+1. Téléchargez [l’APK ONCF Widget v1.5](https://github.com/juiceweird/oncf-widget/releases/download/v1.5/oncf-widget-v1.5.apk) sur votre téléphone Android 13 ou version ultérieure.
+2. Si Android affiche un avertissement, autorisez temporairement votre navigateur ou votre gestionnaire de fichiers à installer des applications. Ouvrez ensuite le fichier APK et confirmez l’installation.
+3. Si vous avez une version antérieure à la 1.4, désinstallez-la avant d’installer la version 1.5. La désinstallation efface les réglages et les widgets enregistrés. Depuis la version 1.4, vous pouvez installer la mise à jour directement.
+4. Ouvrez **ONCF Widget** et confirmez votre langue. Le français est sélectionné par défaut. Touchez **Ajouter le widget à l’écran d’accueil**, choisissez vos gares et l’apparence du widget, puis confirmez l’ajout dans Android. Vous pouvez changer de langue depuis le bouton **Langue** de l’écran principal.
+
+Le trajet proposé par défaut est Kénitra → Salé Ville. Touchez l’icône d’actualisation pour charger les prochains départs. Modifiez les gares depuis l’application, le bouton des réglages du widget ou le menu **Settings** après un appui prolongé sur le widget.
 
 ## Using the widget
 
@@ -27,7 +38,7 @@ The default route is Kénitra → Salé Ville. Version 1.4 uses a new signing ke
 - **Refresh** with the circular arrow. Current entries stay visible while the app checks for changes.
 - **Configure** from the app’s Edit button, the widget’s gear, or the launcher’s long-press Settings action. The gear is hidden on narrow widgets.
 
-Resize the widget down to two columns. In settings, choose stations, filter train types, and adjust the theme and opacity. The preview shows changes before you save.
+Long-press the widget after adding it to resize it down to two columns. In settings, choose stations, filter train types, and adjust the opacity of the Light or Dark theme. The preview shows changes before you save.
 
 ## Departure information
 
@@ -54,12 +65,12 @@ GitHub Actions reconstructs the keystore in the runner’s temporary directory u
 
 ## Release
 
-[ONCF Widget v1.4](https://github.com/juiceweird/oncf-widget/releases/tag/v1.4) uses the replacement signing key. The old key was publicly exposed in repository history and must never be used again.
+[ONCF Widget v1.5](https://github.com/juiceweird/oncf-widget/releases/tag/v1.5) adds French and English, widget setup before placement, and Light and Dark glass themes. It uses the signing key introduced in v1.4. The old key was publicly exposed in repository history and must never be used again.
 
 APK SHA-256
 
 ~~~text
-9228b7f40574866f7bec4b2a4b5b6e342ba3ceec44676f024ee60e6a81f9cd62
+6329133e73a7694cbba18a31ba453f7be6f82dd0c72a7719ebf42358a7799f1d
 ~~~
 
 Signing certificate SHA-256

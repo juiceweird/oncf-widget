@@ -15,7 +15,7 @@ internal class WidgetRows(
     config: WidgetConfig,
     private val width: Int,
 ) {
-    private val palette = WidgetPalette.forConfig(context, config, width)
+    private val palette = WidgetPalette.forConfig(context, config)
     private val fontScale = context.resources.configuration.fontScale
     private val stackedLayout = WidgetViews.needsStackedLayout(width, fontScale)
 
@@ -44,7 +44,9 @@ internal class WidgetRows(
 
     private fun dividerRow(text: String): RemoteViews =
         RemoteViews(context.packageName, R.layout.widget_divider_row).apply {
-            setTextViewText(R.id.divider_text, text)
+            setTextViewText(R.id.divider_text, if (text.equals("Tomorrow", ignoreCase = true)) {
+                context.getString(R.string.divider_tomorrow)
+            } else text)
             setTextColor(R.id.divider_text, palette.textSecondary)
             setInt(R.id.divider_line_start, "setBackgroundColor", palette.divider)
             setInt(R.id.divider_line_end, "setBackgroundColor", palette.divider)
@@ -80,9 +82,7 @@ internal class WidgetRows(
         )
         if (item.delayed) {
             rv.setViewVisibility(R.id.row_delay, View.VISIBLE)
-            val delay = if (narrow) {
-                context.getString(R.string.delay_short, item.scheduledText, item.delayMinutes)
-            } else item.delayLine
+            val delay = context.getString(R.string.delay_line, item.scheduledText, item.delayMinutes)
             rv.setTextViewText(R.id.row_delay, delay)
             rv.setTextColor(R.id.row_delay, palette.amber)
         } else {

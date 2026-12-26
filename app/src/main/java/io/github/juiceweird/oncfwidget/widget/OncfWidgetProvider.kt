@@ -7,9 +7,8 @@ import android.os.Bundle
 import io.github.juiceweird.oncfwidget.data.Snapshot
 
 /**
- * Entry point for the home-screen widget. A newly placed widget gets the default Kénitra ->
- * Salé Ville route right away and is refreshed immediately; every later update comes from the
- * refresh button or the single after-departure check scheduled by [RefreshWorker].
+ * Entry point for the home-screen widget. New widgets get their selected route from the launcher's
+ * configure activity or the in-app pin callback; later updates come from refresh and recheck jobs.
  */
 class OncfWidgetProvider : AppWidgetProvider() {
 
@@ -17,12 +16,13 @@ class OncfWidgetProvider : AppWidgetProvider() {
         val store = WidgetStore(context)
         for (widgetId in appWidgetIds) {
             val existing = store.config(widgetId)
-            val config = existing ?: WidgetConfig.DEFAULT.also { store.saveConfig(widgetId, it) }
+            val config = existing ?: WidgetConfig.DEFAULT
             val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
             // A launcher or package change can discard the service's cached RemoteViews.
             // Restore a complete baseline here so subsequent partial updates have a view to merge into.
-            WidgetViews.update(context, widgetId, config, snapshot, refreshing = existing == null)
-            if (existing == null) RefreshWorker.enqueue(context, widgetId)
+            // Leave an unconfigured widget as a placeholder. The configure activity or pin callback
+            // commits its route and starts the first fetch, so the default route never flashes in.
+            WidgetViews.update(context, widgetId, config, snapshot, refreshing = false)
         }
     }
 

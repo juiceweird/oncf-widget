@@ -19,6 +19,7 @@ import io.github.juiceweird.oncfwidget.data.Snapshot
 import io.github.juiceweird.oncfwidget.data.StationCatalog
 import io.github.juiceweird.oncfwidget.widget.RefreshWorker
 import io.github.juiceweird.oncfwidget.widget.WidgetConfig
+import io.github.juiceweird.oncfwidget.widget.WidgetPin
 import io.github.juiceweird.oncfwidget.widget.WidgetStore
 import io.github.juiceweird.oncfwidget.widget.WidgetTheme
 import io.github.juiceweird.oncfwidget.widget.WidgetViews
@@ -29,9 +30,10 @@ import kotlin.math.roundToInt
  * light/dark theme and opacity. Also opened by the launcher's long-press "Settings" item and as
  * the first-placement configuration activity.
  */
-class WidgetConfigActivity : AppCompatActivity() {
+class WidgetConfigActivity : LocalizedActivity() {
 
     private var widgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var prePin = false
     private lateinit var store: WidgetStore
     private lateinit var preview: WidgetPreview
     private var origin: String = WidgetConfig.DEFAULT.origin
@@ -51,8 +53,9 @@ class WidgetConfigActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        prePin = intent.getBooleanExtra(EXTRA_PRE_PIN, false)
         widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+        if (!prePin && widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish()
             return
         }
@@ -60,11 +63,11 @@ class WidgetConfigActivity : AppCompatActivity() {
         applyEdgeToEdge(findViewById(R.id.root))
 
         store = WidgetStore(this)
-        val storedConfig = store.config(widgetId)
+        val storedConfig = if (prePin) null else store.config(widgetId)
         hadConfig = storedConfig != null
         // A widget being placed for the first time may not be in the bound list yet, so only
         // reject a missing widget when it already had settings (it was removed while opening this).
-        if (widgetId !in WidgetViews.placedWidgetIds(this) && storedConfig != null) {
+        if (!prePin && widgetId !in WidgetViews.placedWidgetIds(this) && storedConfig != null) {
             Toast.makeText(this, R.string.toast_widget_gone, Toast.LENGTH_SHORT).show()
             finish()
             return
@@ -73,11 +76,19 @@ class WidgetConfigActivity : AppCompatActivity() {
         val config = savedInstanceState?.getString("draft")?.let(WidgetConfig::fromJson)
             ?: storedConfig ?: WidgetConfig.DEFAULT
         pickedField = savedInstanceState?.getString("pickedField")
-        preview = WidgetPreview(findViewById(R.id.widget_preview), widgetId, store.snapshot(widgetId))
+        preview = WidgetPreview(
+            findViewById(R.id.widget_preview),
+            widgetId.takeUnless { prePin || it == AppWidgetManager.INVALID_APPWIDGET_ID },
+            if (prePin) null else store.snapshot(widgetId),
+        )
         origin = config.origin
         dest = config.dest
 
-        findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
+        findViewById<MaterialToolbar>(R.id.toolbar).apply {
+            title = getString(if (prePin) R.string.config_add_title else R.string.config_title)
+            setNavigationOnClickListener { finish() }
+        }
+        findViewById<TextView>(R.id.size_hint).visibility = if (prePin) View.VISIBLE else View.GONE
         findViewById<View>(R.id.row_origin).setOnClickListener { openPicker(FIELD_ORIGIN) }
         findViewById<View>(R.id.row_dest).setOnClickListener { openPicker(FIELD_DEST) }
         findViewById<View>(R.id.btn_swap_route).setOnClickListener {
@@ -89,10 +100,8 @@ class WidgetConfigActivity : AppCompatActivity() {
         findViewById<Chip>(R.id.chip_tnr).isChecked = Brand.TNR in config.brands
         findViewById<Chip>(R.id.chip_atlas).isChecked = Brand.AL_ATLAS in config.brands
         findViewById<Chip>(R.id.chip_boraq).isChecked = Brand.AL_BORAQ in config.brands
-        findViewById<Chip>(R.id.chip_theme_auto).isChecked = config.theme == WidgetTheme.AUTO
         findViewById<Chip>(R.id.chip_theme_light).isChecked = config.theme == WidgetTheme.LIGHT
         findViewById<Chip>(R.id.chip_theme_dark).isChecked = config.theme == WidgetTheme.DARK
-        findViewById<Chip>(R.id.chip_theme_glass).isChecked = config.theme == WidgetTheme.GLASS
 
         val opacity = WidgetConfig.snapOpacity(config.opacity)
         val opacityLabel = findViewById<TextView>(R.id.opacity_value)
@@ -108,13 +117,13 @@ class WidgetConfigActivity : AppCompatActivity() {
             preview.render(draft())
         }
         findViewById<ChipGroup>(R.id.theme_group).setOnCheckedStateChangeListener { _, ids ->
-            if (R.id.chip_theme_glass in ids) {
-                opacitySlider.value = WidgetConfig.MIN_OPACITY.toFloat()
-            }
             preview.render(draft())
         }
         findViewById<View>(R.id.btn_cancel).setOnClickListener { finish() }
-        findViewById<MaterialButton>(R.id.btn_save).setOnClickListener { save() }
+        findViewById<MaterialButton>(R.id.btn_save).apply {
+            if (prePin) text = getString(R.string.config_add_to_home)
+            setOnClickListener { save() }
+        }
         renderStations()
     }
 
@@ -156,10 +165,8 @@ class WidgetConfigActivity : AppCompatActivity() {
     }
 
     private fun selectedTheme(): WidgetTheme = when {
-        findViewById<Chip>(R.id.chip_theme_light).isChecked -> WidgetTheme.LIGHT
         findViewById<Chip>(R.id.chip_theme_dark).isChecked -> WidgetTheme.DARK
-        findViewById<Chip>(R.id.chip_theme_glass).isChecked -> WidgetTheme.GLASS
-        else -> WidgetTheme.AUTO
+        else -> WidgetTheme.LIGHT
     }
 
     private fun draft() = WidgetConfig(
@@ -179,6 +186,14 @@ class WidgetConfigActivity : AppCompatActivity() {
         val brands = newConfig.brands
         if (brands.isEmpty()) {
             Toast.makeText(this, R.string.error_no_brand, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (prePin) {
+            val manager = AppWidgetManager.getInstance(this)
+            val requested = manager.isRequestPinAppWidgetSupported && WidgetPin.request(this, newConfig)
+            val message = if (requested) R.string.toast_pin_prompt else R.string.toast_pin_failed
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            if (requested) finish()
             return
         }
         if (widgetId !in WidgetViews.placedWidgetIds(this) && store.config(widgetId) != null) {
@@ -218,6 +233,7 @@ class WidgetConfigActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_PRE_PIN = "io.github.juiceweird.oncfwidget.extra.PRE_PIN"
         private const val FIELD_ORIGIN = "origin"
         private const val FIELD_DEST = "dest"
     }

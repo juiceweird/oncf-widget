@@ -24,8 +24,6 @@ import java.util.Locale
 /** Builds and pushes the RemoteViews for a widget. */
 object WidgetViews {
 
-    private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
-    private val DAY_TIME = DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.ENGLISH)
 
     /** Below this width the widget switches to the compact layout (about two home-screen tiles). */
     private const val COMPACT_WIDTH_DP = 280
@@ -95,7 +93,7 @@ object WidgetViews {
         val catalog = StationCatalog.get(context)
         val compact = isCompact(width)
         val stacked = needsStackedLayout(width, context.resources.configuration.fontScale)
-        val palette = WidgetPalette.forConfig(context, config, width)
+        val palette = WidgetPalette.forConfig(context, config)
         val views = patch(context, width)
 
         // The glass layer is separate from the content so opacity only fades the card.
@@ -155,7 +153,7 @@ object WidgetViews {
     }
 
     private fun setProgress(views: RemoteViews, context: Context, config: WidgetConfig, width: Int, busy: Boolean) {
-        val white = busy && WidgetPalette.forConfig(context, config, width).textPrimary == Color.WHITE
+        val white = busy && WidgetPalette.forConfig(context, config).textPrimary == Color.WHITE
         views.setViewVisibility(R.id.refresh_icon, if (busy) View.INVISIBLE else View.VISIBLE)
         views.setViewVisibility(R.id.refresh_light, if (white) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.refresh_dark, if (busy && !white) View.VISIBLE else View.GONE)
@@ -168,7 +166,7 @@ object WidgetViews {
         val views = patch(context, width)
         setProgress(views, context, config, width, false)
         val status = statusLine(context, snapshot, false)
-        val palette = WidgetPalette.forConfig(context, config, width)
+        val palette = WidgetPalette.forConfig(context, config)
         views.setTextViewText(R.id.header_status, status.first)
         views.setTextColor(R.id.header_status, if (status.second) palette.amber else palette.textSecondary)
         val before = rows(context, previous)
@@ -215,7 +213,9 @@ object WidgetViews {
         if (fetchedAtMs <= 0L) return ""
         val whenFetched = Instant.ofEpochMilli(fetchedAtMs).atZone(MOROCCO)
         val today = Instant.ofEpochMilli(nowMs).atZone(MOROCCO).toLocalDate()
-        return if (whenFetched.toLocalDate() == today) TIME.format(whenFetched) else DAY_TIME.format(whenFetched)
+        val locale = context.resources.configuration.locales[0] ?: Locale.FRENCH
+        val pattern = if (whenFetched.toLocalDate() == today) "HH:mm" else "d MMM, HH:mm"
+        return DateTimeFormatter.ofPattern(pattern, locale).format(whenFetched)
     }
 
     /** The single placeholder row shown when there are no departures to list. */
