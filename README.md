@@ -1,91 +1,62 @@
 # ONCF Widget
 
-Live ONCF departures on your Android home screen. Choose a station pair, see direct trains and reported delays, and keep a countdown in view.
+**Live train departures for Morocco, on your Android home screen.** Pick two stations to see the next direct trains, reported delays, and a countdown to departure.
 
-**[Download the signed APK · v1.5](https://github.com/juiceweird/oncf-widget/releases/download/v1.5/oncf-widget-v1.5.apk)**
+**[Download the signed APK](https://github.com/juiceweird/oncf-widget/releases/download/v1.5/oncf-widget-v1.5.apk)** · [v1.5 release notes](https://github.com/juiceweird/oncf-widget/releases/tag/v1.5) · [Installation en français](#installation-en-français)
 
-Android 13 or newer. This is an unofficial project and is not affiliated with ONCF.
+Android 13+ · Kotlin · French by default, with English available
 
-The app is available in French and English. French is selected by default the first time you open it. Change the language from the main screen toolbar.
+| Departures on the home screen | Set up the widget before adding it |
+| :---: | :---: |
+| <a href="docs/screenshots/home-widget.png"><img src="docs/screenshots/home-widget.png" width="270" alt="Home screen widget showing the Kénitra to Salé Ville route, with departures, countdowns, and a divider for tomorrow"></a> | <a href="docs/screenshots/widget-setup.png"><img src="docs/screenshots/widget-setup.png" width="240" alt="Widget setup showing a live preview, Light and Dark themes, opacity, and station controls before placement"></a> |
+| Scroll through upcoming trains, reverse the route, or refresh in place. | Choose stations, train types, and appearance in the preview, then confirm placement. |
 
-## Screenshots
+## Engineering highlights
 
-| Home-screen widget | App | Widget settings |
-| --- | --- | --- |
-| <img src="docs/screenshots/home-widget.png" width="230" alt="Compact ONCF widget showing departures and countdowns"> | <img src="docs/screenshots/app-home.png" width="230" alt="App screen with saved widgets"> | <img src="docs/screenshots/widget-settings.png" width="230" alt="Widget settings with live preview and appearance controls"> |
+| Challenge | Implementation |
+| --- | --- |
+| **Turn two feeds into a route-specific departure list** | Fetch the route timetable and the origin station’s live board in parallel with Kotlin coroutines and OkHttp. Match trains by number and scheduled time, sort by expected departure, and keep tomorrow’s runs separate from today’s delays. [Departure planner](app/src/main/java/io/github/juiceweird/oncfwidget/data/DeparturePlanner.kt) |
+| **Refresh without rebuilding the widget** | Compare visible fields and give each departure a stable row ID. Use a partial `RemoteViews` update for status and replace the list only when visible rows change. [Widget rendering](app/src/main/java/io/github/juiceweird/oncfwidget/widget/WidgetViews.kt) · [Row comparison](app/src/main/java/io/github/juiceweird/oncfwidget/widget/DepartureDiff.kt) |
+| **Keep the widget useful when the network fails** | Save the last successful departures for each widget. A failed refresh keeps matching departures visible with a stale-data warning. A response for an old route is discarded if the route changes during the fetch. [Refresh job](app/src/main/java/io/github/juiceweird/oncfwidget/widget/RefreshWorker.kt) |
+| **Schedule work around departures** | Use `JobScheduler` for refreshes and an inexact `AlarmManager` alarm for a follow-up five minutes after the next expected departure. Android can defer the alarm, and there’s no fixed polling interval. [Recheck scheduler](app/src/main/java/io/github/juiceweird/oncfwidget/widget/RecheckScheduler.kt) |
 
-## Install
+GitHub Actions runs JVM tests against [captured timetable and departure board fixtures](app/src/test/resources/fixtures), runs Android release lint, and builds a signed APK. The tests cover parsing, midnight rollover, departure ordering, and the refresh row comparison. [Build workflow](.github/workflows/build.yml) · [v1.5 CI run](https://github.com/juiceweird/oncf-widget/actions/runs/51871612803)
 
-1. Download the APK above and open it on your phone.
-2. If Android asks, allow your browser or file manager to install apps from that source.
-3. Open **ONCF Widget** and tap **Add widget to home screen**. Choose your route and appearance, then confirm placement in Android. You can also add it from your launcher’s widget picker.
+## Try it on Android
 
-The default route is Kénitra → Salé Ville. Version 1.4 introduced the current signing key. Version 1.5 updates version 1.4 in place. If you have a version older than 1.4, uninstall it before installing version 1.5. Uninstalling clears the old app settings and widgets.
+1. Download and open the [signed APK](https://github.com/juiceweird/oncf-widget/releases/download/v1.5/oncf-widget-v1.5.apk). If Android asks, allow your browser or file manager to install it.
+2. Open **ONCF Widget** and choose French or English. Select **Add widget to home screen** to preview a route, train filters, and Light or Dark glass with adjustable opacity.
+3. Confirm placement. Long-press the widget to resize it, or edit its route and appearance from the app. The default route is **Kénitra → Salé Ville**.
 
-## Installation en français
+**Updating?** Install v1.5 over v1.4 to keep your settings and widgets. Versions older than v1.4 used a different signing key and must be uninstalled first, which clears the old settings and widgets.
 
-1. Téléchargez [l’APK ONCF Widget v1.5](https://github.com/juiceweird/oncf-widget/releases/download/v1.5/oncf-widget-v1.5.apk) sur votre téléphone Android 13 ou version ultérieure.
-2. Si Android affiche un avertissement, autorisez temporairement votre navigateur ou votre gestionnaire de fichiers à installer des applications. Ouvrez ensuite le fichier APK et confirmez l’installation.
-3. Si vous avez une version antérieure à la 1.4, désinstallez-la avant d’installer la version 1.5. La désinstallation efface les réglages et les widgets enregistrés. Depuis la version 1.4, vous pouvez installer la mise à jour directement.
-4. Ouvrez **ONCF Widget** et confirmez votre langue. Le français est sélectionné par défaut. Touchez **Ajouter le widget à l’écran d’accueil**, choisissez vos gares et l’apparence du widget, puis confirmez l’ajout dans Android. Vous pouvez changer de langue depuis le bouton **Langue** de l’écran principal.
+### Installation en français
 
-Le trajet proposé par défaut est Kénitra → Salé Ville. Touchez l’icône d’actualisation pour charger les prochains départs. Modifiez les gares depuis l’application, le bouton des réglages du widget ou le menu **Settings** après un appui prolongé sur le widget.
+1. Sur Android 13 ou version ultérieure, téléchargez [l’APK signé](https://github.com/juiceweird/oncf-widget/releases/download/v1.5/oncf-widget-v1.5.apk) et ouvrez-le. Si Android vous le demande, autorisez votre navigateur ou votre gestionnaire de fichiers à l’installer.
+2. Ouvrez **ONCF Widget**. Le français est sélectionné par défaut. Touchez **Ajouter le widget à l’écran d’accueil**, choisissez vos gares, les types de trains et l’apparence, puis confirmez l’ajout dans Android.
+3. Pour redimensionner le widget, appuyez dessus de façon prolongée. Pour modifier le trajet ou l’apparence, ouvrez les réglages depuis l’application.
 
-## Using the widget
-
-- **Scroll** the departure list to see upcoming direct trains. A Tomorrow divider separates the next day’s departures.
-- **Swap** the route with the arrows in the header.
-- **Refresh** with the circular arrow. Current entries stay visible while the app checks for changes.
-- **Configure** from the app’s Edit button, the widget’s gear, or the launcher’s long-press Settings action. The gear is hidden on narrow widgets.
-
-Long-press the widget after adding it to resize it down to two columns. In settings, choose stations, filter train types, and adjust the opacity of the Light or Dark theme. The preview shows changes before you save.
-
-## Departure information
-
-Each row shows the expected departure, train number and a live countdown. Delays of at least two minutes appear in amber with the scheduled time. The list contains up to 12 direct departures and can include tomorrow’s trains.
-
-The app combines ONCF’s timetable and live departure board. It retries through the configured mirror if the official host is unavailable. If a refresh fails, the last available list for the route stays visible with an update warning.
-
-The widget checks manually on refresh and schedules one silent check five minutes after the next expected departure. Android may delay that check. There is no periodic polling.
+**Mise à jour.** Installez la version 1.5 directement par-dessus la version 1.4. Si vous utilisez une version antérieure à la 1.4, désinstallez-la d’abord. La désinstallation efface les réglages et les widgets existants.
 
 ## Build from source
 
-Use JDK 17 or newer and Android SDK Platform 35. CI uses JDK 21.
+Open the project in Android Studio with JDK 17 or newer and Android SDK Platform 35. Set `sdk.dir` in `local.properties` if Gradle cannot find your SDK.
 
-~~~sh
+```sh
+./gradlew assembleDebug
 ./gradlew testDebugUnitTest
-./gradlew assembleRelease
-~~~
+```
 
-On Windows, use `gradlew.bat`. Set the SDK location in your local `local.properties` if needed. The release APK is written to `app/build/outputs/apk/release/app-release.apk`.
+On Windows, use `gradlew.bat`. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. For a signed release build, use `assembleRelease` with your own signing credentials. See [the Gradle signing configuration](app/build.gradle.kts) and [the CI workflow](.github/workflows/build.yml) for the supported inputs.
 
-Release signing requires a private keystore. Local builds read `~/.oncf-widget-signing/signing.properties` when present. You can also supply `ONCF_KEYSTORE_PATH`, `ONCF_KEYSTORE_PASSWORD`, `ONCF_KEY_ALIAS` and optionally `ONCF_KEY_PASSWORD` as environment variables.
+<details>
+<summary>Verify the v1.5 APK</summary>
 
-GitHub Actions reconstructs the keystore in the runner’s temporary directory using the encrypted `ONCF_KEYSTORE_BASE64`, `ONCF_KEYSTORE_PASSWORD` and `ONCF_KEY_ALIAS` secrets. The key password defaults to the store password. Keep a secure backup of the private keystore and password.
+| Check | SHA-256 |
+| --- | --- |
+| APK file | `6329133e73a7694cbba18a31ba453f7be6f82dd0c72a7719ebf42358a7799f1d` |
+| Signing certificate | `2d17d621b6a5196c5bf302f826335a98938824ebfd1aeb5bbfe3fa614975e596` |
 
-## Release
+</details>
 
-[ONCF Widget v1.5](https://github.com/juiceweird/oncf-widget/releases/tag/v1.5) adds French and English, widget setup before placement, and Light and Dark glass themes. It uses the signing key introduced in v1.4. The old key was publicly exposed in repository history and must never be used again.
-
-APK SHA-256
-
-~~~text
-6329133e73a7694cbba18a31ba453f7be6f82dd0c72a7719ebf42358a7799f1d
-~~~
-
-Signing certificate SHA-256
-
-~~~text
-2d17d621b6a5196c5bf302f826335a98938824ebfd1aeb5bbfe3fa614975e596
-~~~
-
-GitHub Actions runs tests and uploads the signed `oncf-widget-apk` artifact on pushes to main or manual runs.
-
-## Project guide
-
-- `app/src/main/java/.../data/` handles API requests, station search, parsing and departure planning.
-- `app/src/main/java/.../widget/` manages widget rendering, refresh jobs, saved snapshots and departure checks.
-- `app/src/main/java/.../ui/` contains the app, station picker and settings preview.
-- `app/src/test/` contains unit tests and captured ONCF response fixtures.
-
-Timetable times are interpreted in the `Africa/Casablanca` time zone.
+ONCF Widget is an independent project and is unaffiliated with ONCF. Departure information comes from ONCF’s timetable and live departure board and can lag behind conditions at the station.
