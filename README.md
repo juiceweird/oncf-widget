@@ -4,10 +4,10 @@ See your next direct train, reported delays, and a live countdown on your Androi
 
 ## Installation
 
-1. On Android 13 or newer, [download the signed APK](https://github.com/juiceweird/oncf-widget/releases/download/v1.6/oncf-widget-v1.6.apk) and open it. If Android asks, allow your browser or file manager to install it.
+1. On Android 13 or newer, [download the signed APK](https://github.com/juiceweird/oncf-widget/releases/download/v1.7/oncf-widget-v1.7.apk) and open it. If Android asks, allow your browser or file manager to install it.
 2. Open **ONCF Widget**, choose your language, and tap **Add widget to home screen**. Pick your stations and appearance, then confirm placement.
 
-You can update directly from v1.4 or v1.5 and keep your widgets and settings. If you still have a version older than v1.4, uninstall it first. That clears its saved settings and widgets. [Release notes](https://github.com/juiceweird/oncf-widget/releases/tag/v1.6)
+You can update directly from v1.4 or newer and keep your widgets and settings. If you still have a version older than v1.4, uninstall it first. That clears its saved settings and widgets. [Release notes](https://github.com/juiceweird/oncf-widget/releases/tag/v1.7)
 
 ## Feature Highlights
 
@@ -20,7 +20,7 @@ You can update directly from v1.4 or v1.5 and keep your widgets and settings. If
 
 ## How It Was Made
 
-The app is built in Kotlin with Android’s built-in widget tools. It reads ONCF’s timetable and the departure board for your first station. By matching trains across the two, it can show delays for the trains that actually serve your route. [Departure planner](app/src/main/java/io/github/juiceweird/oncfwidget/data/DeparturePlanner.kt)
+The app is built in Kotlin with Android’s built-in widget tools. It matches ONCF’s timetable with the departure board to show delays on your route. If the official feed can’t be reached, the app can use a community mirror for station and date queries. You can turn the backup off in the app. [Departure planner](app/src/main/java/io/github/juiceweird/oncfwidget/data/DeparturePlanner.kt)
 
 A refresh updates the status and changes the departure list only if something visible has changed. Android schedules a follow-up check about five minutes after the next train is expected to leave, in case ONCF posts a delay after the scheduled time. [Widget updates](app/src/main/java/io/github/juiceweird/oncfwidget/widget/WidgetViews.kt) · [Scheduled check](app/src/main/java/io/github/juiceweird/oncfwidget/widget/RecheckScheduler.kt)
 

@@ -8,11 +8,13 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.FrameLayout
 import android.widget.ListView
+import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.Brand
 import io.github.juiceweird.oncfwidget.data.DepartureItem
 import io.github.juiceweird.oncfwidget.data.DeparturePlanner
+import io.github.juiceweird.oncfwidget.data.FetchState
 import io.github.juiceweird.oncfwidget.data.Snapshot
 import io.github.juiceweird.oncfwidget.widget.WidgetConfig
 import io.github.juiceweird.oncfwidget.widget.WidgetPalette
@@ -27,6 +29,7 @@ internal class WidgetPreview(
     private val snapshot: Snapshot?,
 ) {
     private val context = host.context.applicationContext
+    private val backdrop = ContextCompat.getColor(host.context, R.color.widget_preview_surface)
     private val options = widgetId?.let { AppWidgetManager.getInstance(context).getAppWidgetOptions(it) } ?: Bundle()
     private val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 340
     private val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 180
@@ -43,36 +46,35 @@ internal class WidgetPreview(
     fun setOpacity(percent: Int) {
         val previous = displayed ?: return
         val next = previous.copy(opacity = percent)
-        val before = WidgetPalette.forConfig(context, previous)
-        val after = WidgetPalette.forConfig(context, next)
-        if (before.copy(opacity = after.opacity) != after) {
+        val before = WidgetPalette.forConfig(context, previous, backdrop)
+        val after = WidgetPalette.forConfig(context, next, backdrop)
+        if (before.copy(opacity = after.opacity, contrastOpacity = after.contrastOpacity) != after) {
             render(next)
             return
         }
         displayed = next
-        host.findViewById<View>(R.id.widget_bg)?.alpha = percent / 100f
+        host.findViewById<View>(R.id.widget_bg)?.alpha = after.opacity
+        host.findViewById<View>(R.id.widget_contrast)?.alpha = after.contrastOpacity
     }
 
     fun render(config: WidgetConfig) {
         displayed = config
-        val cached = snapshot?.takeIf { it.origin == config.origin && it.dest == config.dest }
-        val items = cached?.items.orEmpty().filter { item ->
-            val brand = Brand.fromKey(item.brand)
-            item.isDivider || brand == Brand.OTHER || brand in config.brands
-        }.dropLastWhile { it.isDivider }
-        val hasData = cached != null && items.any { it.kind == DepartureItem.KIND_DEPARTURE }
+        val cached = snapshot?.takeIf {
+            it.origin == config.origin && it.dest == config.dest && (it.fetchedAtMs > 0L || it.state == FetchState.ERROR)
+        }?.visibleFor(config.brands)
         val status = when {
             config.brands.isEmpty() -> context.getString(R.string.error_no_brand) to true
-            hasData -> WidgetViews.statusLine(context, checkNotNull(cached), false)
+            cached != null -> WidgetViews.statusLine(context, cached, false)
             else -> context.getString(R.string.preview_sample) to false
         }
         val rows = when {
             config.brands.isEmpty() -> emptyList()
-            hasData -> items
+            cached != null -> cached.items.ifEmpty { listOf(DepartureItem.message(WidgetViews.emptyMessage(context, cached))) }
             else -> samples(config.brands.toList())
         }
-        val renderer = WidgetRows(context, config, width)
-        val card = WidgetViews.header(context, width, config, status).apply(context, host)
+        val palette = WidgetPalette.forConfig(context, config, backdrop)
+        val renderer = WidgetRows(context, palette, width)
+        val card = WidgetViews.header(context, width, config, status, palette).apply(context, host)
         card.findViewById<ListView>(R.id.train_list).adapter = object : BaseAdapter() {
             override fun getCount() = rows.size
             override fun getItem(position: Int) = rows[position]

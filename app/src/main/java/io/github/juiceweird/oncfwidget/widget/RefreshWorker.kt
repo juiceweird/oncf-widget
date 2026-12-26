@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.PersistableBundle
 import io.github.juiceweird.oncfwidget.data.BoardParser
-import io.github.juiceweird.oncfwidget.data.DepartureItem
 import io.github.juiceweird.oncfwidget.data.DeparturePlanner
 import io.github.juiceweird.oncfwidget.data.FetchState
 import io.github.juiceweird.oncfwidget.data.Leg
@@ -30,6 +29,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import org.json.JSONException
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
@@ -87,11 +87,13 @@ object RefreshWorker {
         val config = store.config(widgetId) ?: WidgetConfig.DEFAULT.also { store.saveConfig(widgetId, it) }
         val previous = store.snapshot(widgetId)
         val now = System.currentTimeMillis()
+        val useBackup = store.useBackupFeed
+        val hosts = if (useBackup) listOf(OncfApi.ORIGIN, OncfApi.COMMUNITY_BACKUP) else listOf(OncfApi.ORIGIN)
 
-        var items: List<DepartureItem>? = null
+        var fetched: Snapshot? = null
         var failure: String? = null
         try {
-            items = withContext(Dispatchers.IO) { fetchPlan(OncfApi(), config, now) }
+            fetched = withContext(Dispatchers.IO) { fetchPlan(OncfApi(hosts), config, now) }
         } catch (e: CancellationException) {
             // Replaced by a newer request (swap, another tap, new settings); that one will finish up.
             throw e
@@ -100,18 +102,15 @@ object RefreshWorker {
         }
 
         // The widget may have been removed, swapped or reconfigured while we were fetching.
-        // Config edits always enqueue a new worker, so anything stale is simply dropped.
+        // Discard results for a route or filter selection that is no longer active.
         if (!kotlin.coroutines.coroutineContext.isActive) return
-        if (store.config(widgetId) != config || widgetId !in WidgetViews.placedWidgetIds(context)) return
+        val current = store.config(widgetId) ?: return
+        if (current.origin != config.origin || current.dest != config.dest || current.brands != config.brands ||
+            useBackup != store.useBackupFeed || widgetId !in WidgetViews.placedWidgetIds(context)
+        ) return
 
         val snapshot = when {
-            items != null -> Snapshot(
-                state = FetchState.OK,
-                fetchedAtMs = now,
-                items = items!!,
-                origin = config.origin,
-                dest = config.dest,
-            )
+            fetched != null -> fetched
             previous != null && previous.origin == config.origin && previous.dest == config.dest ->
                 // Keep showing the last good list for this direction while offline or on an ONCF hiccup.
                 previous.copy(state = FetchState.ERROR, message = failure)
@@ -124,41 +123,56 @@ object RefreshWorker {
         }
 
         store.saveSnapshot(widgetId, snapshot)
-        WidgetViews.finishRefresh(context, widgetId, config, previous, snapshot)
-        RecheckScheduler.schedule(context, widgetId, snapshot.nextExpectedMs)
+        WidgetViews.finishRefresh(context, widgetId, current, previous, snapshot)
+        RecheckScheduler.schedule(context, widgetId, snapshot.visibleFor(current.brands))
         // Lets the app's own widget list pick up the new snapshot right away.
         context.sendBroadcast(Intent(ACTION_UPDATED).setPackage(context.packageName))
     }
 
-    private suspend fun fetchPlan(api: OncfApi, config: WidgetConfig, now: Long): List<DepartureItem> = coroutineScope {
+    internal suspend fun fetchPlan(api: OncfApi, config: WidgetConfig, now: Long): Snapshot = coroutineScope {
         val today = Instant.ofEpochMilli(now).atZone(MOROCCO).toLocalDate()
         // The timetable and the live board do not depend on each other: fetch both at once.
         val legsDeferred = async { directLegs(api, config, today) }
-        val boardDeferred = async { BoardParser.parse(api.departingTrains(config.origin)) }
+        val boardDeferred = async { fetchOptional { BoardParser.parse(api.departingTrains(config.origin)) } }
         val legsToday = legsDeferred.await()
         val board = boardDeferred.await()
-        var items = DeparturePlanner.plan(
+        val todayItems = DeparturePlanner.plan(
             nowMs = now,
             zone = MOROCCO,
-            limit = DeparturePlanner.DEFAULT_LIMIT,
             todayLegs = legsToday,
-            board = board,
+            board = board.orEmpty(),
             allowed = config.brands,
         )
-        if (items.count { !it.isDivider } < DeparturePlanner.DEFAULT_LIMIT) {
-            // Not enough trains left today: fill the rest of the list with tomorrow's.
-            val legsTomorrow = directLegs(api, config, today.plusDays(1))
-            items = DeparturePlanner.plan(
+        val tomorrow = if (todayItems.size < DeparturePlanner.DEFAULT_LIMIT) {
+            fetchOptional { directLegs(api, config, today.plusDays(1)) }
+        } else emptyList()
+        val items = if (tomorrow.isNullOrEmpty()) todayItems else {
+            DeparturePlanner.plan(
                 nowMs = now,
                 zone = MOROCCO,
-                limit = DeparturePlanner.DEFAULT_LIMIT,
                 todayLegs = legsToday,
-                tomorrowLegs = legsTomorrow,
-                board = board,
+                tomorrowLegs = tomorrow,
+                board = board.orEmpty(),
                 allowed = config.brands,
             )
         }
-        items
+        Snapshot(
+            state = if (board == null || tomorrow == null) FetchState.PARTIAL else FetchState.OK,
+            fetchedAtMs = now,
+            items = items,
+            origin = config.origin,
+            dest = config.dest,
+        )
+    }
+
+    private suspend fun <T> fetchOptional(fetch: suspend () -> T): T? = try {
+        fetch()
+    } catch (_: IOException) {
+        null
+    } catch (_: OncfApiException) {
+        null
+    } catch (_: JSONException) {
+        null
     }
 
     private suspend fun directLegs(api: OncfApi, config: WidgetConfig, date: LocalDate): List<Leg> =

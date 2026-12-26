@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="backup_feed_title">Use a backup train data source</string>
+    <string name="backup_feed_note">If ONCF is unavailable, the app can send station and date queries to a community mirror.</string>
     <string name="app_name">ONCF Widget</string>
     <string name="widget_description">Live train times with real ONCF delays</string>
 
@@ -16,6 +18,8 @@
     <string name="status_refreshing">Refreshing…</string>
     <string name="status_updated">Updated %1$s</string>
     <string name="status_offline">Update failed · updated %1$s</string>
+    <string name="status_partial">Some train information is unavailable</string>
+    <string name="empty_partial">No departures available · try refreshing</string>
     <string name="status_error">Couldn\'t reach ONCF</string>
     <string name="empty_loading">Loading trains…</string>
     <string name="empty_error">Tap refresh to try again</string>

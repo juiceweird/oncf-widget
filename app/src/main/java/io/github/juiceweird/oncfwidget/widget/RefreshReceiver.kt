@@ -30,6 +30,7 @@ class RefreshReceiver : BroadcastReceiver() {
 
             ACTION_SWAP -> {
                 val config = (store.config(widgetId) ?: WidgetConfig.DEFAULT).swapped()
+                RecheckScheduler.cancel(context, widgetId)
                 store.saveConfig(widgetId, config)
                 // The old rows belong to the opposite direction, so never leave them on screen.
                 val placeholder = Snapshot(origin = config.origin, dest = config.dest)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="widget_preview_surface">#1E242E</color>
     <!--
         One UI style frosted glass. The widget paints a translucent card over the wallpaper instead
         of a solid panel, so it blends with the system widgets the way Samsung's own cards do.

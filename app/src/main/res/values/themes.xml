@@ -17,16 +17,23 @@
         <item name="colorSurfaceContainerHigh">#1C1D20</item>
         <item name="colorSurfaceContainerHighest">#232529</item>
         <item name="colorSurfaceVariant">#232529</item>
-        <item name="colorOnSurface">#F3F4F6</item>
-        <item name="colorOnSurfaceVariant">#C2C5CC</item>
+        <item name="colorOnSurface">@android:color/white</item>
+        <item name="colorOnSurfaceVariant">@android:color/white</item>
         <item name="colorOutline">#868B96</item>
         <item name="colorOutlineVariant">#3D414A</item>
-        <item name="colorPrimary">#AFC6FF</item>
-        <item name="colorOnPrimary">#102D5D</item>
+        <item name="colorPrimary">@android:color/white</item>
+        <item name="colorOnPrimary">@android:color/black</item>
         <item name="colorPrimaryContainer">#243E69</item>
-        <item name="colorOnPrimaryContainer">#D9E4FF</item>
+        <item name="colorOnPrimaryContainer">@android:color/white</item>
         <item name="colorSecondaryContainer">#272F40</item>
-        <item name="colorOnSecondaryContainer">#DFE7FC</item>
+        <item name="colorOnSecondaryContainer">@android:color/white</item>
+        <item name="materialButtonStyle">@style/Widget.Oncf.FilledButton</item>
+    </style>
+
+    <style name="Widget.Oncf.FilledButton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
+        <item name="iconTint">?attr/colorOnPrimaryContainer</item>
     </style>
 
     <!-- Pill-shaped search field on the station picker. -->

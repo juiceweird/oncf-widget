@@ -1,5 +1,6 @@
 package io.github.juiceweird.oncfwidget
 
+import io.github.juiceweird.oncfwidget.data.Brand
 import io.github.juiceweird.oncfwidget.data.DepartureItem
 import io.github.juiceweird.oncfwidget.data.FetchState
 import io.github.juiceweird.oncfwidget.data.Snapshot
@@ -54,17 +55,11 @@ class SnapshotJsonTest {
     }
 
     @Test
-    fun `next expected departure is the first train and skips dividers and placeholders`() {
-        assertEquals(1000L + 1_468_000L, snapshot.nextExpectedMs)
-
-        val dividerFirst = Snapshot(
-            items = listOf(
-                DepartureItem(kind = DepartureItem.KIND_DIVIDER, dividerText = "Tomorrow"),
-                DepartureItem(kind = DepartureItem.KIND_DEPARTURE, train = "TM", expectedMs = 42L),
-            )
-        )
-        assertEquals(42L, dividerFirst.nextExpectedMs)
-        assertNull(Snapshot().nextExpectedMs)
+    fun `changing filters while offline hides cached trains without removing the cache`() {
+        val visible = snapshot.visibleFor(setOf(Brand.TNR))
+        assertTrue(visible.items.isEmpty())
+        assertEquals(FetchState.ERROR, visible.state)
+        assertEquals(3, snapshot.items.size)
     }
 
     @Test
@@ -93,6 +88,5 @@ class SnapshotJsonTest {
         assertEquals("offline", restored.message)
         assertEquals(snapshot.items, restored.items)
         assertFalse(restored.items.isEmpty())
-        assertEquals(snapshot.nextExpectedMs, restored.nextExpectedMs)
     }
 }

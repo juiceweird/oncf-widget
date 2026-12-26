@@ -3,7 +3,7 @@ package io.github.juiceweird.oncfwidget.data
 import org.json.JSONArray
 import org.json.JSONObject
 
-enum class FetchState { OK, ERROR }
+enum class FetchState { OK, PARTIAL, ERROR }
 
 /** One rendered line of the widget list: a train, a "Tomorrow" divider, or a placeholder message. */
 data class DepartureItem(
@@ -46,8 +46,14 @@ data class Snapshot(
     val origin: String = "",
     val dest: String = "",
 ) {
-    /** The departure the "5 minutes after it should have left" re-check is based on. */
-    val nextExpectedMs: Long? get() = items.firstOrNull { !it.isDivider && it.kind == DepartureItem.KIND_DEPARTURE }?.expectedMs
+    /** Keeps cached trains available while applying the widget's current brand filters. */
+    fun visibleFor(brands: Set<Brand>): Snapshot {
+        val visible = items.filter { item ->
+            val brand = Brand.fromKey(item.brand)
+            item.kind != DepartureItem.KIND_DEPARTURE || brand == Brand.OTHER || brand in brands
+        }.dropLastWhile { it.isDivider }
+        return if (visible == items) this else copy(items = visible)
+    }
 }
 
 object SnapshotJson {

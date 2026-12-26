@@ -17,6 +17,7 @@ import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.Brand
 import io.github.juiceweird.oncfwidget.data.Snapshot
 import io.github.juiceweird.oncfwidget.data.StationCatalog
+import io.github.juiceweird.oncfwidget.widget.RecheckScheduler
 import io.github.juiceweird.oncfwidget.widget.RefreshWorker
 import io.github.juiceweird.oncfwidget.widget.WidgetConfig
 import io.github.juiceweird.oncfwidget.widget.WidgetPin
@@ -203,13 +204,11 @@ class WidgetConfigActivity : LocalizedActivity() {
         }
 
         val previousConfig = store.config(widgetId)
-        val previous = store.snapshot(widgetId)
-        val sameDirection = previous != null && previous.origin == origin && previous.dest == dest
-        // Keep showing the current list when only filters or looks changed; otherwise it belongs to
-        // the old route and must not linger under the new station names.
-        val snapshot = if (sameDirection) previous!! else Snapshot(origin = origin, dest = dest)
+        val previous = store.snapshot(widgetId)?.takeIf { it.origin == origin && it.dest == dest }
+        val snapshot = previous ?: Snapshot(origin = origin, dest = dest)
         store.saveConfig(widgetId, newConfig)
-        if (!sameDirection) store.saveSnapshot(widgetId, snapshot)
+        if (previous == null) store.saveSnapshot(widgetId, snapshot)
+        RecheckScheduler.schedule(this, widgetId, snapshot.visibleFor(brands))
 
         // A widget being reconfigured (long-press Settings) already has a stored config, even
         // though the launcher sends ACTION_APPWIDGET_CONFIGURE for that too.

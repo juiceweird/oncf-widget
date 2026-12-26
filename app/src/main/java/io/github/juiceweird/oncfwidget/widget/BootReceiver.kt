@@ -23,7 +23,7 @@ class BootReceiver : BroadcastReceiver() {
                     val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
                     // The widget service needs a complete baseline after a reboot or app update.
                     WidgetViews.update(appContext, widgetId, config, snapshot)
-                    RecheckScheduler.schedule(appContext, widgetId, snapshot.nextExpectedMs)
+                    RecheckScheduler.schedule(appContext, widgetId, snapshot.visibleFor(config.brands))
                 }
             }
         }

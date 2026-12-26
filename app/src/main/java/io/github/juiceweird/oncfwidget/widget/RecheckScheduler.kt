@@ -6,6 +6,9 @@ import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import io.github.juiceweird.oncfwidget.data.DepartureItem
+import io.github.juiceweird.oncfwidget.data.FetchState
+import io.github.juiceweird.oncfwidget.data.Snapshot
 
 /**
  * Schedules the one background refresh the widget is allowed to do: a silent check five minutes
@@ -19,30 +22,31 @@ object RecheckScheduler {
 
     const val RECHECK_DELAY_MS = 5 * 60_000L
 
-    /** If the target is already (nearly) due, check again in a minute instead of now. */
-    const val PAST_RETRY_MS = 60_000L
-    private const val DUE_MARGIN_MS = 15_000L
     private const val REQUEST_SLOT = 0
 
-    /** When the re-check for a train due at [nextExpectedMs] should run, given [nowMs]. */
-    fun triggerAt(nextExpectedMs: Long, nowMs: Long): Long {
-        val target = nextExpectedMs + RECHECK_DELAY_MS
-        return if (target > nowMs + DUE_MARGIN_MS) target else nowMs + PAST_RETRY_MS
+    /** Finds the next check that has not already come due. Cached failures cannot rearm it. */
+    fun triggerAt(snapshot: Snapshot?, nowMs: Long): Long? {
+        if (snapshot == null || snapshot.state == FetchState.ERROR || snapshot.fetchedAtMs <= 0L) return null
+        return snapshot.items.asSequence()
+            .filter { it.kind == DepartureItem.KIND_DEPARTURE }
+            .map { it.expectedMs + RECHECK_DELAY_MS }
+            .filter { it > nowMs }
+            .minOrNull()
     }
 
     fun schedule(
         context: Context,
         widgetId: Int,
-        nextExpectedMs: Long?,
+        snapshot: Snapshot?,
         nowMs: Long = System.currentTimeMillis(),
     ) {
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
         val pendingIntent = pendingIntent(context, widgetId)
-        if (nextExpectedMs == null) {
+        val at = triggerAt(snapshot, nowMs)
+        if (at == null) {
             alarmManager.cancel(pendingIntent)
             return
         }
-        val at = triggerAt(nextExpectedMs, nowMs)
         try {
             alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent)
         } catch (e: SecurityException) {

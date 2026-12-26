@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="backup_feed_title">Utiliser une source de secours</string>
+    <string name="backup_feed_note">Si l’ONCF est injoignable, l’application peut interroger un site communautaire avec les gares et la date demandées.</string>
     <string name="app_name">ONCF Widget</string>
     <string name="widget_description">Horaires des trains et retards ONCF</string>
 
@@ -15,6 +17,8 @@
     <string name="status_refreshing">Actualisation…</string>
     <string name="status_updated">Mis à jour à %1$s</string>
     <string name="status_offline">Échec · dernière mise à jour à %1$s</string>
+    <string name="status_partial">Informations sur les trains incomplètes</string>
+    <string name="empty_partial">Aucun départ disponible · essayez d’actualiser</string>
     <string name="status_error">ONCF est injoignable</string>
     <string name="empty_loading">Chargement des trains…</string>
     <string name="empty_error">Touchez Actualiser pour réessayer</string>

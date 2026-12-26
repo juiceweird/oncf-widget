@@ -119,10 +119,4 @@ class ScheduleParserTest {
         )
     }
 
-    @Test
-    fun `endpoint order tries the official host before the community mirror`() {
-        val first = OncfApi.DEFAULT_BASES.first()
-        assertEquals("https://www.oncf-voyages.ma", first)
-        assertEquals("https://shortora.duckdns.org/oncf", OncfApi.DEFAULT_BASES.last())
-    }
 }

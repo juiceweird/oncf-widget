@@ -12,10 +12,9 @@ import io.github.juiceweird.oncfwidget.data.DepartureItem
 /** Render the same train list in the launcher and the settings preview. */
 internal class WidgetRows(
     private val context: Context,
-    config: WidgetConfig,
+    private val palette: WidgetPalette,
     private val width: Int,
 ) {
-    private val palette = WidgetPalette.forConfig(context, config)
     private val fontScale = context.resources.configuration.fontScale
     private val stackedLayout = WidgetViews.needsStackedLayout(width, fontScale)
 

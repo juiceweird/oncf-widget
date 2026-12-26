@@ -12,6 +12,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.materialswitch.MaterialSwitch
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.DepartureItem
 import io.github.juiceweird.oncfwidget.data.FetchState
@@ -49,6 +50,15 @@ class MainActivity : LocalizedActivity() {
         noWidgets = findViewById(R.id.no_widgets)
 
         findViewById<MaterialButton>(R.id.btn_add).setOnClickListener { addWidget() }
+        findViewById<MaterialSwitch>(R.id.backup_feed).apply {
+            isChecked = store.useBackupFeed
+            setOnCheckedChangeListener { _, enabled ->
+                store.useBackupFeed = enabled
+                WidgetViews.placedWidgetIds(this@MainActivity).forEach { widgetId ->
+                    if (store.config(widgetId) != null) RefreshWorker.enqueue(this@MainActivity, widgetId)
+                }
+            }
+        }
         if (!AppWidgetManager.getInstance(this).isRequestPinAppWidgetSupported) {
             findViewById<TextView>(R.id.pin_hint).visibility = View.VISIBLE
         }
@@ -90,7 +100,7 @@ class MainActivity : LocalizedActivity() {
 
         for (widgetId in ids) {
             val config = store.config(widgetId) ?: WidgetConfig.DEFAULT
-            val snapshot = store.snapshot(widgetId)
+            val snapshot = store.snapshot(widgetId)?.visibleFor(config.brands)
             val card = layoutInflater.inflate(R.layout.item_widget, widgetsContainer, false)
 
             card.findViewById<TextView>(R.id.widget_route).text =
@@ -107,14 +117,15 @@ class MainActivity : LocalizedActivity() {
                 next != null && next.delayed -> getString(R.string.card_next_delayed, next.expectedText, next.delayMinutes)
                 next != null -> getString(R.string.card_next, next.expectedText)
                 snapshot?.state == FetchState.ERROR -> getString(R.string.status_error)
+                snapshot?.state == FetchState.PARTIAL -> getString(R.string.status_partial)
                 else -> getString(R.string.card_none)
             }
 
             val updated = WidgetViews.formatUpdated(this, snapshot?.fetchedAtMs ?: 0L, now)
-            val autoCheck = snapshot?.nextExpectedMs
-                ?.let { RecheckScheduler.triggerAt(it, now) }
+            val autoCheck = RecheckScheduler.triggerAt(snapshot, now)
                 ?.let { WidgetViews.formatUpdated(this, it, now) }
             card.findViewById<TextView>(R.id.widget_updated).text = when {
+                snapshot?.state == FetchState.PARTIAL && next != null -> getString(R.string.status_partial)
                 updated.isNotEmpty() && autoCheck != null ->
                     getString(R.string.card_updated_auto, updated, autoCheck)
                 updated.isNotEmpty() -> getString(R.string.card_updated, updated)

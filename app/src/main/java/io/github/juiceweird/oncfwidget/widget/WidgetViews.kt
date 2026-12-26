@@ -54,19 +54,22 @@ object WidgetViews {
         snapshot: Snapshot,
         refreshing: Boolean = false,
     ) {
-        val appWidgetManager = AppWidgetManager.getInstance(context)
-        appWidgetManager.updateAppWidget(widgetId, build(context, widgetId, config, snapshot, refreshing))
+        val backdrop = WidgetPalette.wallpaperColor(context)
+        publish(context, widgetId, config, snapshot, backdrop, refreshing)
     }
 
-    fun build(
+    private fun publish(
         context: Context,
         widgetId: Int,
         config: WidgetConfig,
         snapshot: Snapshot,
+        backdrop: Int,
         refreshing: Boolean,
-    ): RemoteViews {
+    ) {
         val width = widthDp(context, widgetId)
-        val views = header(context, width, config, statusLine(context, snapshot, refreshing))
+        val visible = snapshot.visibleFor(config.brands)
+        val palette = WidgetPalette.forConfig(context, config, backdrop)
+        val views = header(context, width, config, statusLine(context, visible, refreshing), palette)
         views.setOnClickPendingIntent(
             R.id.btn_refresh,
             RefreshReceiver.pendingIntent(context, widgetId, RefreshReceiver.ACTION_REFRESH),
@@ -78,9 +81,10 @@ object WidgetViews {
         if (!isCompact(width)) {
             views.setOnClickPendingIntent(R.id.btn_settings, settingsPendingIntent(context, widgetId))
         }
-        setProgress(views, context, config, width, refreshing)
-        views.setRemoteAdapter(R.id.train_list, WidgetRows(context, config, width).collection(rows(context, snapshot), emptyList()))
-        return views
+        setProgress(views, context, palette, refreshing)
+        views.setRemoteAdapter(R.id.train_list, WidgetRows(context, palette, width).collection(rows(context, visible), emptyList()))
+        AppWidgetManager.getInstance(context).updateAppWidget(widgetId, views)
+        WidgetStore(context).saveRenderedBackdrop(widgetId, backdrop)
     }
 
     /** Shared with settings. Only the launcher gets actions and a remote collection. */
@@ -89,16 +93,17 @@ object WidgetViews {
         width: Int,
         config: WidgetConfig,
         statusLine: Pair<String, Boolean>,
+        palette: WidgetPalette,
     ): RemoteViews {
         val catalog = StationCatalog.get(context)
         val compact = isCompact(width)
         val stacked = needsStackedLayout(width, context.resources.configuration.fontScale)
-        val palette = WidgetPalette.forConfig(context, config)
         val views = patch(context, width)
 
         // The glass layer is separate from the content so opacity only fades the card.
         views.setInt(R.id.widget_bg, "setBackgroundResource", palette.backgroundRes)
         views.setFloat(R.id.widget_bg, "setAlpha", palette.opacity)
+        views.setFloat(R.id.widget_contrast, "setAlpha", palette.contrastOpacity)
 
         views.setTextViewText(R.id.header_origin, catalog.label(config.origin))
         val destLabel = catalog.label(config.dest)
@@ -152,8 +157,8 @@ object WidgetViews {
         return RemoteViews(context.packageName, if (stacked) R.layout.widget_oncf_compact else R.layout.widget_oncf)
     }
 
-    private fun setProgress(views: RemoteViews, context: Context, config: WidgetConfig, width: Int, busy: Boolean) {
-        val white = busy && WidgetPalette.forConfig(context, config).textPrimary == Color.WHITE
+    private fun setProgress(views: RemoteViews, context: Context, palette: WidgetPalette, busy: Boolean) {
+        val white = busy && palette.textPrimary == Color.WHITE
         views.setViewVisibility(R.id.refresh_icon, if (busy) View.INVISIBLE else View.VISIBLE)
         views.setViewVisibility(R.id.refresh_light, if (white) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.refresh_dark, if (busy && !white) View.VISIBLE else View.GONE)
@@ -162,17 +167,28 @@ object WidgetViews {
     }
 
     fun finishRefresh(context: Context, widgetId: Int, config: WidgetConfig, previous: Snapshot?, snapshot: Snapshot) {
+        val backdrop = WidgetPalette.wallpaperColor(context)
+        val palette = WidgetPalette.forConfig(context, config, backdrop)
+        val renderedBackdrop = WidgetStore(context).renderedBackdrop(widgetId)
+        if (renderedBackdrop == null ||
+            WidgetPalette.forConfig(context, config, renderedBackdrop) != palette
+        ) {
+            // Update the scrim, header and every row together when the wallpaper affects contrast.
+            publish(context, widgetId, config, snapshot, backdrop, refreshing = false)
+            return
+        }
+
         val width = widthDp(context, widgetId)
         val views = patch(context, width)
-        setProgress(views, context, config, width, false)
-        val status = statusLine(context, snapshot, false)
-        val palette = WidgetPalette.forConfig(context, config)
+        setProgress(views, context, palette, false)
+        val visible = snapshot.visibleFor(config.brands)
+        val status = statusLine(context, visible, false)
         views.setTextViewText(R.id.header_status, status.first)
         views.setTextColor(R.id.header_status, if (status.second) palette.amber else palette.textSecondary)
-        val before = rows(context, previous)
-        val after = rows(context, snapshot)
+        val before = rows(context, previous?.visibleFor(config.brands))
+        val after = rows(context, visible)
         if (rowsChanged(before, after)) {
-            views.setRemoteAdapter(R.id.train_list, WidgetRows(context, config, width).collection(after, before))
+            views.setRemoteAdapter(R.id.train_list, WidgetRows(context, palette, width).collection(after, before))
         }
         // Publish progress, freshness and all changed departures in a single launcher transaction.
         AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(widgetId, views)
@@ -201,6 +217,8 @@ object WidgetViews {
                 context.getString(R.string.status_offline, updated) to true
             snapshot.state == FetchState.ERROR ->
                 context.getString(R.string.status_error) to true
+            snapshot.state == FetchState.PARTIAL ->
+                context.getString(R.string.status_partial) to true
             updated.isNotEmpty() ->
                 context.getString(R.string.status_updated, updated) to false
             else ->
@@ -222,6 +240,7 @@ object WidgetViews {
     fun emptyMessage(context: Context, snapshot: Snapshot?): String = when {
         snapshot == null -> context.getString(R.string.empty_loading)
         snapshot.state == FetchState.ERROR -> context.getString(R.string.empty_error)
+        snapshot.state == FetchState.PARTIAL -> context.getString(R.string.empty_partial)
         // A placeholder snapshot (still loading, e.g. right after a swap) has no fetch time yet.
         snapshot.fetchedAtMs == 0L -> context.getString(R.string.empty_loading)
         else -> context.getString(R.string.empty_none)

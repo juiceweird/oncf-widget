@@ -1,6 +1,5 @@
 package io.github.juiceweird.oncfwidget.data
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
@@ -10,6 +9,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
 import java.time.LocalDate
@@ -18,16 +18,15 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * Talks to the same public endpoints the ONCF website and app use. No login, no token, no proxy:
- * the official booking host is tried first, and a community mirror of the very same paths is used
- * only if the official host cannot be reached (e.g. an incomplete TLS chain on some networks).
+ * Fetches timetables and the live departure board from ONCF. The caller can explicitly
+ * include a backup host after the primary one.
  *
  * Calls are asynchronous and cancellable: if a newer refresh replaces this one (another tap,
  * swap, new settings), the in-flight HTTP request is aborted instead of lingering until timeout.
  * All requests share one [OkHttpClient], so the connection pool and dispatcher threads are reused.
  */
 class OncfApi(
-    private val bases: List<String> = DEFAULT_BASES,
+    private val hosts: List<String> = listOf(ORIGIN),
     private val client: OkHttpClient = sharedClient,
 ) {
     suspend fun schedule(origin: String, dest: String, date: LocalDate): String =
@@ -37,28 +36,32 @@ class OncfApi(
         post("/mobile/DepartingTrains", JSONObject().put("codeGare", station).toString())
 
     private suspend fun post(path: String, body: String): String {
-        var last: Exception? = null
-        for (base in bases) {
+        var failure: IOException? = null
+        for (host in hosts) {
+            val request = Request.Builder()
+                .url(host.trimEnd('/') + path)
+                .header("Accept", "application/json")
+                .header("Origin", ORIGIN)
+                .header("Referer", "$ORIGIN/recherche-horaires")
+                .post(body.toRequestBody(JSON))
+                .build()
             try {
-                val request = Request.Builder()
-                    .url(base.trimEnd('/') + path)
-                    .header("Accept", "application/json")
-                    .header("Origin", ORIGIN)
-                    .header("Referer", "$ORIGIN/recherche-horaires")
-                    .post(body.toRequestBody(JSON))
-                    .build()
-                return client.awaitJson(request)
-            } catch (e: CancellationException) {
-                // The caller was replaced by a newer request: do not fall back to the mirror.
-                throw e
-            } catch (e: Exception) {
-                last = e
+                val response = client.awaitResponse(request)
+                // A host can return a webpage with HTTP 200 instead of the expected JSON.
+                if (JSONObject(response).optJSONObject("head") == null) {
+                    throw IOException("Unexpected train data response")
+                }
+                return response
+            } catch (e: IOException) {
+                failure = e
+            } catch (e: JSONException) {
+                failure = IOException("Train data response was not JSON", e)
             }
         }
-        throw IOException("ONCF unreachable (${last?.message ?: "no endpoint answered"})", last)
+        throw failure ?: IOException("No train data host was configured")
     }
 
-    private suspend fun OkHttpClient.awaitJson(request: Request): String = suspendCancellableCoroutine { cont ->
+    private suspend fun OkHttpClient.awaitResponse(request: Request): String = suspendCancellableCoroutine { cont ->
         val call = newCall(request)
         cont.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
@@ -69,11 +72,9 @@ class OncfApi(
             override fun onResponse(call: Call, response: Response) {
                 try {
                     val text = response.use { r ->
-                        val payload = r.body?.string().orEmpty()
                         if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
-                        payload
+                        r.body?.string() ?: throw IOException("ONCF sent an empty response")
                     }
-                    JSONObject(text) // must be a JSON envelope before we accept this base
                     if (cont.isActive) cont.resume(text)
                 } catch (e: Exception) {
                     if (cont.isActive) cont.resumeWithException(e)
@@ -84,7 +85,7 @@ class OncfApi(
 
     companion object {
         const val ORIGIN = "https://www.oncf-voyages.ma"
-        val DEFAULT_BASES = listOf(ORIGIN, "https://shortora.duckdns.org/oncf")
+        const val COMMUNITY_BACKUP = "https://shortora.duckdns.org/oncf"
 
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
