@@ -110,7 +110,7 @@ object RefreshWorker {
         ) return
 
         val snapshot = when {
-            fetched != null -> fetched
+            fetched != null -> fetched.withKnownDestinations(previous)
             previous != null && previous.origin == config.origin && previous.dest == config.dest ->
                 // Keep showing the last good list for this direction while offline or on an ONCF hiccup.
                 previous.copy(state = FetchState.ERROR, message = failure)

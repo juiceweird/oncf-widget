@@ -2,16 +2,21 @@ package io.github.juiceweird.oncfwidget.ui
 
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.children
+import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.Brand
@@ -41,20 +46,32 @@ class WidgetConfigActivity : LocalizedActivity() {
     private var dest: String = WidgetConfig.DEFAULT.dest
     private var hadConfig: Boolean = false
     private var pickedField: String? = null
+    private var previewVisible = false
+    private var guidedSetup = false
+    private var originChosen = false
+    private var destinationChosen = false
 
     private val stationPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != RESULT_OK) return@registerForActivityResult
         val code = result.data?.getStringExtra(StationPickerActivity.EXTRA_CODE) ?: return@registerForActivityResult
         when (pickedField) {
-            FIELD_ORIGIN -> origin = code
-            FIELD_DEST -> dest = code
+            FIELD_ORIGIN -> {
+                origin = code
+                originChosen = true
+            }
+            FIELD_DEST -> {
+                dest = code
+                destinationChosen = true
+            }
         }
         renderStations()
+        renderGuidance(reveal = true)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prePin = intent.getBooleanExtra(EXTRA_PRE_PIN, false)
+        guidedSetup = prePin && intent.getBooleanExtra(EXTRA_GUIDED_SETUP, false)
         widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (!prePin && widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish()
@@ -77,6 +94,8 @@ class WidgetConfigActivity : LocalizedActivity() {
         val config = savedInstanceState?.getString("draft")?.let(WidgetConfig::fromJson)
             ?: storedConfig ?: WidgetConfig.DEFAULT
         pickedField = savedInstanceState?.getString("pickedField")
+        originChosen = savedInstanceState?.getBoolean("originChosen") == true
+        destinationChosen = savedInstanceState?.getBoolean("destinationChosen") == true
         preview = WidgetPreview(
             findViewById(R.id.widget_preview),
             widgetId.takeUnless { prePin || it == AppWidgetManager.INVALID_APPWIDGET_ID },
@@ -114,23 +133,30 @@ class WidgetConfigActivity : LocalizedActivity() {
             preview.setOpacity(value.roundToInt())
         }
 
-        findViewById<ChipGroup>(R.id.chip_group).setOnCheckedStateChangeListener { _, _ ->
-            preview.render(draft())
+        findViewById<ChipGroup>(R.id.chip_group).setOnCheckedStateChangeListener { _, _ -> renderPreview() }
+        findViewById<ChipGroup>(R.id.theme_group).setOnCheckedStateChangeListener { _, _ -> renderPreview() }
+        findViewById<MaterialSwitch>(R.id.show_train_destination).apply {
+            isChecked = config.showTrainDestination
+            setOnCheckedChangeListener { _, _ -> renderPreview() }
         }
-        findViewById<ChipGroup>(R.id.theme_group).setOnCheckedStateChangeListener { _, ids ->
-            preview.render(draft())
-        }
+        previewVisible = savedInstanceState?.getBoolean("previewVisible") == true
+        setPreviewVisible(previewVisible)
+        findViewById<View>(R.id.toggle_widget_preview).setOnClickListener { setPreviewVisible(!previewVisible, reveal = true) }
         findViewById<View>(R.id.btn_cancel).setOnClickListener { finish() }
         findViewById<MaterialButton>(R.id.btn_save).apply {
             if (prePin) text = getString(R.string.config_add_to_home)
             setOnClickListener { save() }
         }
         renderStations()
+        renderGuidance()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("draft", draft().toJson())
         outState.putString("pickedField", pickedField)
+        outState.putBoolean("previewVisible", previewVisible)
+        outState.putBoolean("originChosen", originChosen)
+        outState.putBoolean("destinationChosen", destinationChosen)
         super.onSaveInstanceState(outState)
     }
 
@@ -147,7 +173,62 @@ class WidgetConfigActivity : LocalizedActivity() {
         val catalog = StationCatalog.get(this)
         bindStation(R.id.origin_name, R.id.origin_sub, origin, catalog)
         bindStation(R.id.dest_name, R.id.dest_sub, dest, catalog)
-        preview.render(draft())
+        renderPreview()
+    }
+
+    private fun renderGuidance(reveal: Boolean = false) {
+        if (!guidedSetup) return
+
+        val (targetId, messageId) = when {
+            !originChosen -> R.id.row_origin to R.string.widget_help_step_departure
+            !destinationChosen -> R.id.row_dest to R.string.widget_help_step_arrival
+            origin == dest -> R.id.row_dest to R.string.widget_help_step_different_station
+            else -> R.id.btn_save to R.string.widget_help_step_add
+        }
+        findViewById<TextView>(R.id.guided_setup_hint).apply {
+            setText(messageId)
+            isVisible = true
+        }
+        val choosingStation = targetId != R.id.btn_save
+        findViewById<ViewGroup>(R.id.config_content).children.forEach { child ->
+            val emphasized = child.id == R.id.guided_setup_hint ||
+                (choosingStation && child.id == R.id.route_card)
+            child.alpha = if (emphasized) 1f else GUIDANCE_DIMMED_ALPHA
+        }
+        findViewById<View>(R.id.toolbar).alpha = GUIDANCE_DIMMED_ALPHA
+        findViewById<View>(R.id.btn_cancel).alpha = GUIDANCE_DIMMED_ALPHA
+        for (id in intArrayOf(R.id.row_origin, R.id.row_dest, R.id.btn_save)) {
+            findViewById<View>(id).apply {
+                isActivated = id == targetId
+                // During the add step, the whole route card is already dimmed.
+                alpha = if (choosingStation && !isActivated) GUIDANCE_DIMMED_ALPHA else 1f
+                stateDescription = if (isActivated) getString(R.string.widget_help_next_step) else null
+            }
+        }
+        if (reveal && choosingStation) {
+            findViewById<View>(targetId).doOnLayout { target ->
+                target.requestRectangleOnScreen(Rect(0, 0, target.width, target.height))
+            }
+        }
+    }
+
+    private fun renderPreview() {
+        if (previewVisible) preview.render(draft())
+    }
+
+    private fun setPreviewVisible(visible: Boolean, reveal: Boolean = false) {
+        previewVisible = visible
+        val host = findViewById<View>(R.id.widget_preview)
+        host.isVisible = visible
+        findViewById<MaterialButton>(R.id.toggle_widget_preview).setText(
+            if (visible) R.string.config_hide_preview else R.string.config_show_preview,
+        )
+        if (!visible || !reveal) return
+
+        renderPreview()
+        host.doOnLayout {
+            if (previewVisible) host.requestRectangleOnScreen(Rect(0, 0, host.width, host.height))
+        }
     }
 
     private fun bindStation(nameId: Int, subId: Int, code: String, catalog: StationCatalog) {
@@ -176,6 +257,7 @@ class WidgetConfigActivity : LocalizedActivity() {
         brands = selectedBrands(),
         theme = selectedTheme(),
         opacity = WidgetConfig.snapOpacity(findViewById<Slider>(R.id.opacity_slider).value.roundToInt()),
+        showTrainDestination = findViewById<MaterialSwitch>(R.id.show_train_destination).isChecked,
     )
 
     private fun save() {
@@ -213,7 +295,9 @@ class WidgetConfigActivity : LocalizedActivity() {
         // A widget being reconfigured (long-press Settings) already has a stored config, even
         // though the launcher sends ACTION_APPWIDGET_CONFIGURE for that too.
         val initialPlacement = !hadConfig
-        val appearanceOnly = !initialPlacement &&
+        val needsDestinations = newConfig.showTrainDestination && previousConfig?.showTrainDestination != true &&
+            snapshot.items.none { it.finalStationCode != null }
+        val appearanceOnly = !initialPlacement && !needsDestinations &&
             previousConfig != null &&
             previousConfig.origin == origin &&
             previousConfig.dest == dest &&
@@ -233,7 +317,9 @@ class WidgetConfigActivity : LocalizedActivity() {
 
     companion object {
         const val EXTRA_PRE_PIN = "io.github.juiceweird.oncfwidget.extra.PRE_PIN"
+        internal const val EXTRA_GUIDED_SETUP = "io.github.juiceweird.oncfwidget.extra.GUIDED_SETUP"
         private const val FIELD_ORIGIN = "origin"
         private const val FIELD_DEST = "dest"
+        private const val GUIDANCE_DIMMED_ALPHA = 0.55f
     }
 }

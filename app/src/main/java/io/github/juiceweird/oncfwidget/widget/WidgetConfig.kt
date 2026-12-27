@@ -28,6 +28,7 @@ data class WidgetConfig(
     val brands: Set<Brand>,
     val theme: WidgetTheme = WidgetTheme.LIGHT,
     val opacity: Int = DEFAULT_OPACITY,
+    val showTrainDestination: Boolean = false,
 ) {
     fun swapped(): WidgetConfig = copy(origin = dest, dest = origin)
 
@@ -37,6 +38,7 @@ data class WidgetConfig(
         put("brands", JSONArray().apply { brands.sortedBy { it.key }.forEach { put(it.key) } })
         put("theme", theme.key)
         put("opacity", clampOpacity(opacity))
+        put("showTrainDestination", showTrainDestination)
     }.toString()
 
     companion object {
@@ -81,6 +83,7 @@ data class WidgetConfig(
                     brands = brands,
                     theme = WidgetTheme.fromKey(o.optString("theme")),
                     opacity = clampOpacity(o.optInt("opacity", DEFAULT_OPACITY)),
+                    showTrainDestination = o.optBoolean("showTrainDestination", false),
                 )
             }
         } catch (e: Exception) {

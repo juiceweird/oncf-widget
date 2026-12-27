@@ -4,6 +4,7 @@ import io.github.juiceweird.oncfwidget.data.Brand
 import io.github.juiceweird.oncfwidget.widget.WidgetConfig
 import io.github.juiceweird.oncfwidget.widget.WidgetTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,6 +38,7 @@ class WidgetConfigTest {
             brands = setOf(Brand.AL_BORAQ, Brand.TNR),
             theme = WidgetTheme.DARK,
             opacity = 55,
+            showTrainDestination = true,
         )
         val json = config.toJson()
         val restored = WidgetConfig.fromJson(json)!!
@@ -57,6 +59,7 @@ class WidgetConfigTest {
         val legacy = WidgetConfig.fromJson("""{"origin":"250","dest":"237"}""")!!
         assertEquals(WidgetTheme.LIGHT, legacy.theme)
         assertEquals(WidgetConfig.DEFAULT_OPACITY, legacy.opacity)
+        assertFalse(legacy.showTrainDestination)
 
         val unknown = WidgetConfig.fromJson("""{"origin":"250","dest":"237","theme":"neon"}""")!!
         assertEquals(WidgetTheme.LIGHT, unknown.theme)

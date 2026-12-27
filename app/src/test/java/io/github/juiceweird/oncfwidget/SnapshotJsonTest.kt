@@ -30,6 +30,7 @@ class SnapshotJsonTest {
                 scheduledText = "19:00",
                 expectedText = "19:24",
                 delayLine = "was 19:00 · +24 min",
+                finalStationCode = "110",
             ),
             DepartureItem(kind = DepartureItem.KIND_DIVIDER, dividerText = "Tomorrow"),
             DepartureItem(
@@ -60,6 +61,18 @@ class SnapshotJsonTest {
         assertTrue(visible.items.isEmpty())
         assertEquals(FetchState.ERROR, visible.state)
         assertEquals(3, snapshot.items.size)
+    }
+
+    @Test
+    fun `a cached terminus only fills in the same service of the same route`() {
+        val known = snapshot.items.first()
+        val same = known.copy(finalStationCode = null)
+        val tomorrow = same.copy(scheduledMs = same.scheduledMs + 86_400_000L)
+        val current = snapshot.copy(items = listOf(same, tomorrow))
+        val merged = current.withKnownDestinations(snapshot)
+        assertEquals(known.finalStationCode, merged.items.first().finalStationCode)
+        assertNull(merged.items.last().finalStationCode)
+        assertNull(current.copy(dest = "200").withKnownDestinations(snapshot).items.first().finalStationCode)
     }
 
     @Test

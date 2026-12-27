@@ -12,7 +12,7 @@ import android.widget.AbsListView
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.textfield.TextInputEditText
 import io.github.juiceweird.oncfwidget.R
@@ -52,7 +52,7 @@ class StationPickerActivity : LocalizedActivity() {
                 val arabic = view.findViewById<TextView>(R.id.station_ar)
                 arabic.text = station.ar
                 arabic.visibility = if (station.ar.isNotEmpty() && station.ar != station.rawName) View.VISIBLE else View.GONE
-                view.findViewById<TextView>(R.id.station_code).text = station.code
+                view.findViewById<View>(R.id.station_selected).isVisible = station.code == selectedCode
                 return view
             }
         }

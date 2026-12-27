@@ -50,6 +50,7 @@ class MainActivity : LocalizedActivity() {
         noWidgets = findViewById(R.id.no_widgets)
 
         findViewById<MaterialButton>(R.id.btn_add).setOnClickListener { addWidget() }
+        findViewById<View>(R.id.btn_widget_help).setOnClickListener { WidgetHelpDialog.showGuide(this) }
         findViewById<MaterialSwitch>(R.id.backup_feed).apply {
             isChecked = store.useBackupFeed
             setOnCheckedChangeListener { _, enabled ->
@@ -62,6 +63,10 @@ class MainActivity : LocalizedActivity() {
         if (!AppWidgetManager.getInstance(this).isRequestPinAppWidgetSupported) {
             findViewById<TextView>(R.id.pin_hint).visibility = View.VISIBLE
         }
+    }
+
+    override fun onLanguageReady() {
+        WidgetHelpDialog.offerOnFirstLaunch(this)
     }
 
     override fun onResume() {
@@ -84,10 +89,11 @@ class MainActivity : LocalizedActivity() {
         super.onStop()
     }
 
-    private fun addWidget() {
+    internal fun addWidget(guided: Boolean = false) {
         startActivity(
             Intent(this, WidgetConfigActivity::class.java)
                 .putExtra(WidgetConfigActivity.EXTRA_PRE_PIN, true)
+                .putExtra(WidgetConfigActivity.EXTRA_GUIDED_SETUP, guided)
         )
     }
 
@@ -113,12 +119,16 @@ class MainActivity : LocalizedActivity() {
             val loading = snapshot == null ||
                 (snapshot.fetchedAtMs == 0L && snapshot.state != FetchState.ERROR)
             card.findViewById<TextView>(R.id.widget_next).text = when {
+                next != null && next.delayed -> getString(R.string.card_next_delayed, next.delayMinutes)
+                next != null -> getString(R.string.card_next)
                 loading -> getString(R.string.card_loading)
-                next != null && next.delayed -> getString(R.string.card_next_delayed, next.expectedText, next.delayMinutes)
-                next != null -> getString(R.string.card_next, next.expectedText)
                 snapshot?.state == FetchState.ERROR -> getString(R.string.status_error)
                 snapshot?.state == FetchState.PARTIAL -> getString(R.string.status_partial)
                 else -> getString(R.string.card_none)
+            }
+            card.findViewById<TextView>(R.id.widget_next_time).apply {
+                text = next?.expectedText.orEmpty()
+                visibility = if (next == null) View.GONE else View.VISIBLE
             }
 
             val updated = WidgetViews.formatUpdated(this, snapshot?.fetchedAtMs ?: 0L, now)

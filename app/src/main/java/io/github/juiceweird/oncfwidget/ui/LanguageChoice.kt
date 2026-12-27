@@ -43,17 +43,30 @@ object LanguageChoice {
         }
     }
 
-    fun showFirstRun(activity: AppCompatActivity) {
+    fun showFirstRun(activity: AppCompatActivity, onReady: () -> Unit) {
         val prefs = activity.getSharedPreferences(PREFS, 0)
-        if (prefs.contains(KEY_LANGUAGE)) return
+        if (prefs.contains(KEY_LANGUAGE)) {
+            onReady()
+            return
+        }
 
         var selected = tags.indexOf(activeTag(activity)).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(activity)
+        var languageUnchanged = false
+        val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.language_title)
             .setSingleChoiceItems(R.array.language_names, selected) { _, which -> selected = which }
-            .setPositiveButton(R.string.language_continue) { _, _ -> applyLanguage(activity, tags[selected]) }
+            .setPositiveButton(R.string.language_continue) { _, _ ->
+                val tag = tags[selected]
+                languageUnchanged = tag == activeTag(activity)
+                applyLanguage(activity, tag)
+            }
             .setCancelable(false)
-            .show()
+            .create()
+        dialog.setOnDismissListener {
+            // A new locale recreates the activity, which calls onReady in that locale.
+            if (languageUnchanged && !activity.isFinishing && !activity.isDestroyed) onReady()
+        }
+        dialog.show()
     }
 
     private fun activeTag(context: Context): String = context.getSystemService(LocaleManager::class.java)
@@ -81,6 +94,8 @@ object LanguageChoice {
 abstract class LocalizedActivity : AppCompatActivity() {
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
-        LanguageChoice.showFirstRun(this)
+        LanguageChoice.showFirstRun(this, ::onLanguageReady)
     }
+
+    protected open fun onLanguageReady() = Unit
 }

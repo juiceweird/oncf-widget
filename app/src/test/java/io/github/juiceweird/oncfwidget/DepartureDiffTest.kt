@@ -28,6 +28,13 @@ class DepartureDiffTest {
         assertFalse(second.clockChangedSince(second))
     }
 
+    @Test fun aNewTerminusRefreshesTheDestinationLabelWithoutAnimatingTheClock() {
+        val next = first.copy(finalStationCode = "110")
+        assertTrue(rowsChanged(listOf(first), listOf(next), showTrainDestination = true))
+        assertFalse(rowsChanged(listOf(first), listOf(next)))
+        assertFalse(next.clockChangedSince(first))
+    }
+
     @Test fun tomorrowAndPlaceholdersHaveSeparateIdentities() {
         val tomorrow = first.copy(scheduledMs = first.scheduledMs + 86400000)
         val divider = DepartureItem(kind = DepartureItem.KIND_DIVIDER)

@@ -19,6 +19,7 @@ class BoardParserTest {
         assertEquals(3, delayed.delayLevel)
 
         val onTime = entries.single { it.train == "52" }
+        assertEquals("206", onTime.finalStationCode)
         assertEquals(onTime.scheduledSec, onTime.expectedSec)
         assertEquals(0, onTime.delayLevel)
         assertEquals(listOf("130"), entries.filter { it.delayLevel > 0 }.map { it.train })
@@ -76,6 +77,7 @@ class BoardParserTest {
         val entries = BoardParser.parse(json)
         assertEquals(1, entries.size)
         assertEquals("78", entries.single().train)
+        assertNull(entries.single().finalStationCode)
         assertEquals(300, entries.single().expectedSec - entries.single().scheduledSec)
     }
 

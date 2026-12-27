@@ -8,15 +8,18 @@ import android.widget.RemoteViews
 import io.github.juiceweird.oncfwidget.R
 import io.github.juiceweird.oncfwidget.data.Brand
 import io.github.juiceweird.oncfwidget.data.DepartureItem
+import io.github.juiceweird.oncfwidget.data.StationCatalog
 
 /** Render the same train list in the launcher and the settings preview. */
 internal class WidgetRows(
     private val context: Context,
     private val palette: WidgetPalette,
     private val width: Int,
+    private val showTrainDestination: Boolean,
 ) {
     private val fontScale = context.resources.configuration.fontScale
     private val stackedLayout = WidgetViews.needsStackedLayout(width, fontScale)
+    private val stations by lazy { StationCatalog.get(context) }
 
     fun collection(rows: List<DepartureItem>, previous: List<DepartureItem>): RemoteViews.RemoteCollectionItems {
         val before = previous.associateBy { it.rowId }
@@ -89,7 +92,8 @@ internal class WidgetRows(
         }
 
         rv.setInt(R.id.row_marker, "setColorFilter", brand.color)
-        rv.setTextViewText(R.id.row_train, WidgetViews.trainLabel(item))
+        val finalStation = if (showTrainDestination) item.finalStationCode?.let(stations::station) else null
+        rv.setTextViewText(R.id.row_train, finalStation?.label ?: WidgetViews.trainNumberLabel(item))
         rv.setTextColor(R.id.row_train, palette.textPrimary)
 
         // Chronometer works in the elapsedRealtime() timebase and keeps ticking inside the launcher

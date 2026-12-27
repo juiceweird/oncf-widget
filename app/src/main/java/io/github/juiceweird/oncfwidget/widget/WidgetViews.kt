@@ -82,7 +82,8 @@ object WidgetViews {
             views.setOnClickPendingIntent(R.id.btn_settings, settingsPendingIntent(context, widgetId))
         }
         setProgress(views, context, palette, refreshing)
-        views.setRemoteAdapter(R.id.train_list, WidgetRows(context, palette, width).collection(rows(context, visible), emptyList()))
+        val renderer = WidgetRows(context, palette, width, config.showTrainDestination)
+        views.setRemoteAdapter(R.id.train_list, renderer.collection(rows(context, visible), emptyList()))
         AppWidgetManager.getInstance(context).updateAppWidget(widgetId, views)
         WidgetStore(context).saveRenderedBackdrop(widgetId, backdrop)
     }
@@ -187,8 +188,9 @@ object WidgetViews {
         views.setTextColor(R.id.header_status, if (status.second) palette.amber else palette.textSecondary)
         val before = rows(context, previous?.visibleFor(config.brands))
         val after = rows(context, visible)
-        if (rowsChanged(before, after)) {
-            views.setRemoteAdapter(R.id.train_list, WidgetRows(context, palette, width).collection(after, before))
+        if (rowsChanged(before, after, config.showTrainDestination)) {
+            val renderer = WidgetRows(context, palette, width, config.showTrainDestination)
+            views.setRemoteAdapter(R.id.train_list, renderer.collection(after, before))
         }
         // Publish progress, freshness and all changed departures in a single launcher transaction.
         AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(widgetId, views)
@@ -247,7 +249,7 @@ object WidgetViews {
     }
 
     /** "Al Atlas 128", or just "128" for gammes we don't know a brand for. */
-    fun trainLabel(item: DepartureItem): String {
+    internal fun trainNumberLabel(item: DepartureItem): String {
         val brand = Brand.fromKey(item.brand)
         return if (brand == Brand.OTHER) item.train else "${brand.label} ${item.train}"
     }

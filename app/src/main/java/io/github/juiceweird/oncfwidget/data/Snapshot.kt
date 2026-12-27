@@ -20,6 +20,7 @@ data class DepartureItem(
     val expectedText: String = "",
     val delayLine: String = "",
     val dividerText: String = "",
+    val finalStationCode: String? = null,
 ) {
     val isDivider: Boolean get() = kind == KIND_DIVIDER
 
@@ -54,6 +55,20 @@ data class Snapshot(
         }.dropLastWhile { it.isDivider }
         return if (visible == items) this else copy(items = visible)
     }
+
+    /** Retains confirmed endpoints when a service drops out of the live departure board. */
+    fun withKnownDestinations(previous: Snapshot?): Snapshot {
+        if (previous == null || previous.origin != origin || previous.dest != dest) return this
+        val known = previous.items.filter { it.kind == DepartureItem.KIND_DEPARTURE && it.finalStationCode != null }
+            .associateBy { it.train to it.scheduledMs }
+        if (known.isEmpty()) return this
+        return copy(items = items.map { item ->
+            if (item.kind != DepartureItem.KIND_DEPARTURE || item.finalStationCode != null) item else {
+                val station = known[item.train to item.scheduledMs]?.finalStationCode
+                if (station == null) item else item.copy(finalStationCode = station)
+            }
+        })
+    }
 }
 
 object SnapshotJson {
@@ -79,6 +94,7 @@ object SnapshotJson {
                     put("expectedText", i.expectedText)
                     put("delayLine", i.delayLine)
                     put("dividerText", i.dividerText)
+                    i.finalStationCode?.let { put("finalStationCode", it) }
                 })
             }
         })
@@ -105,6 +121,9 @@ object SnapshotJson {
                     expectedText = j.optString("expectedText"),
                     delayLine = j.optString("delayLine"),
                     dividerText = j.optString("dividerText"),
+                    finalStationCode = j.optString("finalStationCode", "").takeUnless {
+                        j.isNull("finalStationCode") || it.isBlank()
+                    },
                 )
             )
         }

@@ -13,6 +13,7 @@ data class BoardEntry(
     val scheduledSec: Int,
     val expectedSec: Int,
     val delayLevel: Int,
+    val finalStationCode: String? = null,
 )
 
 object BoardParser {
@@ -44,10 +45,12 @@ object BoardParser {
             // ONCF may report a delayed late-night train as "00:14:00" instead of "24:14:00".
             if (real < scheduled && scheduled - real > 12 * 3600) real += DAY_SEC
             val level = t.opt("departureDelayLevel")?.toString()?.toIntOrNull() ?: 0
+            val finalStation = t.optString("codeGareFinale", "").trim()
+                .takeUnless { t.isNull("codeGareFinale") || it.isEmpty() }
             if (real > scheduled) {
-                out.add(BoardEntry(train, scheduled, real, level.coerceIn(0, 3)))
+                out.add(BoardEntry(train, scheduled, real, level.coerceIn(0, 3), finalStation))
             } else {
-                out.add(BoardEntry(train, scheduled, scheduled, 0))
+                out.add(BoardEntry(train, scheduled, scheduled, 0, finalStation))
             }
         }
         return out

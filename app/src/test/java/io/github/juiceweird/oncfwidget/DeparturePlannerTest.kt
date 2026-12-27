@@ -10,6 +10,7 @@ import io.github.juiceweird.oncfwidget.data.MOROCCO
 import io.github.juiceweird.oncfwidget.data.ScheduleParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -40,6 +41,22 @@ class DeparturePlannerTest {
 
     private fun nextDay(legs: List<Leg>): List<Leg> =
         legs.map { it.copy(departMs = it.departMs + 86_400_000L, arriveMs = it.arriveMs + 86_400_000L) }
+
+    @Test
+    fun `the station board identifies the train terminus beyond the chosen stop`() {
+        val rows = DeparturePlanner.plan(
+            nowMs = at(18, 15),
+            zone = MOROCCO,
+            todayLegs = outboundLegs(),
+            board = outboundBoard(),
+            allowed = allBrands,
+        )
+        assertEquals("206", rows.single { it.train == "52" }.finalStationCode)
+
+        val wrongRun = boardEntry("52", 21, 0, 0).copy(finalStationCode = "110")
+        val candidate = DeparturePlanner.candidates(listOf(leg("52", "48", 18, 22)), listOf(wrongRun), MOROCCO, allBrands)
+        assertNull(candidate.single().finalStationCode)
+    }
 
     @Test
     fun `live board delay is joined to the timetable by train number`() {

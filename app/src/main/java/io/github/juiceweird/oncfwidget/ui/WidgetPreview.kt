@@ -70,17 +70,27 @@ internal class WidgetPreview(
         val rows = when {
             config.brands.isEmpty() -> emptyList()
             cached != null -> cached.items.ifEmpty { listOf(DepartureItem.message(WidgetViews.emptyMessage(context, cached))) }
-            else -> samples(config.brands.toList())
+            else -> samples(config.brands.toList(), config.dest)
         }
         val palette = WidgetPalette.forConfig(context, config, backdrop)
-        val renderer = WidgetRows(context, palette, width)
+        val renderer = WidgetRows(context, palette, width, config.showTrainDestination)
         val card = WidgetViews.header(context, width, config, status, palette).apply(context, host)
-        card.findViewById<ListView>(R.id.train_list).adapter = object : BaseAdapter() {
+        val trainList = card.findViewById<ListView>(R.id.train_list)
+        // Scroll departures first and pass any remaining swipe to the setup page.
+        trainList.isNestedScrollingEnabled = true
+        trainList.adapter = object : BaseAdapter() {
             override fun getCount() = rows.size
             override fun getItem(position: Int) = rows[position]
             override fun getItemId(position: Int) = position.toLong()
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
                 renderer.render(getItem(position)).apply(context, parent)
+        }
+        for (id in intArrayOf(R.id.btn_swap, R.id.btn_refresh, R.id.btn_settings)) {
+            card.findViewById<View>(id)?.apply {
+                isClickable = false
+                isFocusable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            }
         }
         host.removeAllViews()
         host.addView(card, FrameLayout.LayoutParams(px(width), px(height), Gravity.CENTER))
@@ -93,13 +103,14 @@ internal class WidgetPreview(
         }
     }
 
-    private fun samples(brands: List<Brand>) = List(6) { index ->
+    private fun samples(brands: List<Brand>, destination: String) = List(6) { index ->
         val time = sampleStart + (12 + index * 24) * 60_000L
         DepartureItem(
             train = (101 + index * 2).toString(),
             brand = brands[index % brands.size].key,
             expectedMs = time,
             expectedText = DeparturePlanner.formatTime(time),
+            finalStationCode = destination,
         )
     }
 }

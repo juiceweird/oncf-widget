@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="backup_feed_title">Use a backup train data source</string>
+    <string name="backup_feed_title">Backup train data</string>
     <string name="backup_feed_note">If ONCF is unavailable, the app can send station and date queries to a community mirror.</string>
     <string name="app_name">ONCF Widget</string>
     <string name="widget_description">Live train times with real ONCF delays</string>
@@ -27,62 +27,79 @@
     <string name="divider_tomorrow">Tomorrow</string>
 
     <!-- Main screen -->
-    <string name="main_intro">Live train times with real ONCF delays, right on your home screen. Direct trains only.</string>
-    <string name="action_add_widget">Add widget to home screen</string>
+    <string name="action_add_widget">Add widget</string>
     <string name="main_pin_hint">Your launcher can\'t place widgets from here: long-press the home screen → Widgets → ONCF Widget.</string>
-    <string name="main_your_widgets">YOUR WIDGETS</string>
-    <string name="main_no_widgets">No widgets placed yet. Add one above and it will show Kénitra → Salé Ville straight away.</string>
-    <string name="main_footer">Widgets only refresh when you tap the refresh icon, plus one silent check 5 minutes after the next train\'s expected departure. The swap button flips the direction instantly.</string>
+    <string name="main_your_widgets">Your widgets</string>
+    <string name="main_no_widgets">Choose a route to see departures on your home screen.</string>
     <string name="toast_pin_prompt">Confirm the prompt to place the widget</string>
     <string name="toast_pin_failed">Couldn\'t open the pin prompt</string>
     <string name="toast_pin_unsupported">Long-press your home screen → Widgets → ONCF Widget</string>
     <string name="toast_refreshing">Refreshing…</string>
     <string name="card_route">%1$s → %2$s</string>
-    <string name="card_next">Next train %1$s</string>
-    <string name="card_next_delayed">Next train %1$s · +%2$d min</string>
+    <string name="card_next">Next departure</string>
+    <string name="card_next_delayed">Next departure · %1$d min late</string>
     <string name="card_none">No direct trains in the next day</string>
     <string name="card_loading">Waiting for the first refresh…</string>
     <string name="card_updated">Updated %1$s</string>
     <string name="card_updated_auto">Updated %1$s · auto-check %2$s</string>
     <string name="card_auto">Auto-check %1$s</string>
     <string name="card_never">Not fetched yet</string>
-    <string name="card_edit">Edit</string>
+    <string name="card_edit">Edit widget</string>
+    <string name="widget_help_button">Help</string>
+    <string name="widget_help_offer_title">Add your first widget?</string>
+    <string name="widget_help_offer_message">A widget is a small panel that shows train times on your phone’s home screen. We can show you how to put one there.</string>
+    <string name="widget_help_show_me">Show me</string>
+    <string name="widget_help_ignore">Ignore</string>
+    <string name="widget_help_guide_title">Put train times on your home screen</string>
+    <string name="widget_help_guide_message">1. Choose the station you leave from and the station you’re going to.\n\n2. Tap “%1$s” at the bottom of the setup screen.\n\n3. When your phone asks to add the widget, confirm. Go to your home screen to see your train times.</string>
+    <string name="widget_help_home_screen_message">1. Go to your phone’s home screen. Touch and hold an empty space until a menu opens.\n\n2. Tap Widgets and look for ONCF Widget. Tap Add if you see it, or touch and hold the widget to drag it onto the home screen.\n\n3. Choose your two stations and save. Your train times will appear on your home screen.</string>
+    <string name="widget_help_choose_stations">Choose my stations</string>
+    <string name="widget_help_close">Close</string>
+    <string name="widget_help_step_departure">Step 1 of 3. Tap From and choose the station you leave from.</string>
+    <string name="widget_help_step_arrival">Step 2 of 3. Tap To and choose the station you’re going to.</string>
+    <string name="widget_help_step_different_station">Step 2 of 3. Tap To and choose a station different from your departure station.</string>
+    <string name="widget_help_step_add">Step 3 of 3. Tap Add widget below, then confirm when your phone asks.</string>
+    <string name="widget_help_next_step">Next step</string>
 
     <!-- Widget settings -->
     <string name="config_title">Widget settings</string>
     <string name="config_add_title">Set up your widget</string>
-    <string name="config_add_to_home">Add to home screen</string>
-    <string name="config_size_note">Android chooses the exact home-screen size. After adding, long-press the widget and drag its handles to resize it.</string>
+    <string name="config_add_to_home">Add widget</string>
+    <string name="config_size_note">After adding, press and hold the widget to resize it.</string>
+    <string name="config_show_preview">Show preview</string>
+    <string name="config_hide_preview">Hide preview</string>
     <string name="preview_sample">Sample times</string>
     <string name="preview_label">Widget preview</string>
     <string name="config_cancel">Cancel</string>
-    <string name="config_route_label">ROUTE</string>
+    <string name="config_route_label">Route</string>
     <string name="route_to">→ %1$s</string>
-    <string name="config_from">FROM</string>
-    <string name="config_to">TO</string>
+    <string name="config_from">From</string>
+    <string name="config_to">To</string>
     <string name="config_swap">Swap direction</string>
-    <string name="config_brands_label">TRAIN TYPES</string>
-    <string name="config_appearance_label">APPEARANCE</string>
+    <string name="config_brands_label">Train types</string>
+    <string name="config_appearance_label">Appearance</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="config_opacity_label">OPACITY</string>
+    <string name="config_opacity_label">Opacity</string>
     <string name="config_opacity_value">%1$d%%</string>
+    <string name="config_train_destination">Show train destinations</string>
+    <string name="config_train_destination_hint">Uses the train’s final station when known.</string>
     <string name="brand_tnr">TNR</string>
     <string name="brand_atlas">Al Atlas</string>
     <string name="brand_boraq">Al Boraq</string>
     <string name="config_save">Save</string>
-    <string name="config_note_refresh">The widget refreshes when you tap the refresh icon, plus one silent check 5 minutes after the next train\'s expected departure — that\'s when ONCF often posts a delay that wasn\'t announced at departure time.</string>
-    <string name="config_note_filter">Direct trains only. Other train types ONCF may return on some routes are always shown.</string>
+    <string name="config_note_filter">Direct trains only. Other services remain visible.</string>
     <string name="error_same_station">Pick two different stations</string>
     <string name="error_no_brand">Keep at least one train type selected</string>
     <string name="toast_widget_gone">This widget is no longer on the home screen</string>
 
     <!-- Station picker -->
-    <string name="pick_origin_title">Choose departure station</string>
-    <string name="pick_dest_title">Choose arrival station</string>
+    <string name="pick_origin_title">Departure station</string>
+    <string name="pick_dest_title">Arrival station</string>
     <string name="pick_default_title">Choose station</string>
-    <string name="pick_search_hint">Search station or city</string>
+    <string name="pick_search_hint">Search stations</string>
     <string name="pick_no_results">No station matches “%1$s”</string>
+    <string name="pick_current_station">Current station</string>
     <string name="language_french" translatable="false">Français</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_title">Choose your language</string>

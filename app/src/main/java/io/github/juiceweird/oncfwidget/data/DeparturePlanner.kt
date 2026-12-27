@@ -16,6 +16,7 @@ data class Candidate(
     val expectedMs: Long,
     val delayMinutes: Int,
     val delayLevel: Int,
+    val finalStationCode: String? = null,
 ) {
     /** A one-minute wobble is not a delay worth flagging; ONCF rounds the same way. */
     val delayed: Boolean get() = delayMinutes >= MIN_DELAY_MINUTES
@@ -42,6 +43,7 @@ object DeparturePlanner {
 
     private const val DAY_SEC = 86_400
     private const val MAX_TRUSTED_DELAY_SEC = 6 * 3600
+    private const val FINAL_STATION_MATCH_TOLERANCE_SEC = 60
     private val HHMM = DateTimeFormatter.ofPattern("HH:mm")
 
     /**
@@ -85,6 +87,10 @@ object DeparturePlanner {
             expectedMs = if (delayed) leg.departMs + deltaSec * 1000L else leg.departMs,
             delayMinutes = if (delayed) delayMin else 0,
             delayLevel = if (delayed) level else 0,
+            // A reused train number alone cannot identify the endpoint of this service.
+            finalStationCode = entry?.takeIf {
+                circularDiff(it.scheduledSec, legSec) <= FINAL_STATION_MATCH_TOLERANCE_SEC
+            }?.finalStationCode,
         )
     }
 
@@ -133,6 +139,7 @@ object DeparturePlanner {
             delayed = c.delayed,
             delayMinutes = c.delayMinutes,
             delayLevel = c.delayLevel,
+            finalStationCode = c.finalStationCode,
             scheduledText = scheduled,
             expectedText = expected,
             delayLine = if (c.delayed) "was $scheduled · +${c.delayMinutes} min" else "",
