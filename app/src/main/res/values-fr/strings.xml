@@ -5,8 +5,6 @@
     <string name="app_name">ONCF Widget</string>
     <string name="widget_description">Horaires des trains et retards ONCF</string>
 
-    <string name="default_origin">Kénitra</string>
-    <string name="default_dest">Salé Ville</string>
     <string name="action_refresh">Actualiser</string>
     <string name="action_swap">Inverser le trajet</string>
     <string name="action_settings">Réglages du widget</string>
@@ -14,6 +12,7 @@
     <string name="delay_short">%1$s · +%2$d min</string>
     <string name="delay_line">était à %1$s · +%2$d min</string>
     <string name="status_loading">Chargement…</string>
+    <string name="status_choose_stations">Choisissez vos gares</string>
     <string name="status_refreshing">Actualisation…</string>
     <string name="status_updated">Mis à jour à %1$s</string>
     <string name="status_offline">Échec · dernière mise à jour à %1$s</string>
@@ -53,10 +52,13 @@
     <string name="widget_help_home_screen_message">1. Allez sur l’écran d’accueil de votre téléphone. Appuyez longuement sur un espace vide jusqu’à ce qu’un menu s’ouvre.\n\n2. Touchez Widgets et cherchez ONCF Widget. Touchez Ajouter si le bouton apparaît, ou maintenez le doigt sur le widget pour le faire glisser sur l’écran d’accueil.\n\n3. Choisissez vos deux gares et enregistrez. Vos horaires s’afficheront sur l’écran d’accueil.</string>
     <string name="widget_help_choose_stations">Choisir mes gares</string>
     <string name="widget_help_close">Fermer</string>
-    <string name="widget_help_step_departure">Étape 1 sur 3. Touchez Départ et choisissez la gare d’où vous partez.</string>
-    <string name="widget_help_step_arrival">Étape 2 sur 3. Touchez Arrivée et choisissez la gare où vous allez.</string>
-    <string name="widget_help_step_different_station">Étape 2 sur 3. Touchez Arrivée et choisissez une gare différente de celle de départ.</string>
-    <string name="widget_help_step_add">Étape 3 sur 3. Touchez Ajouter en bas, puis confirmez quand votre téléphone vous le demande.</string>
+    <string name="widget_help_departure_action">Choisir la gare de départ</string>
+    <string name="widget_help_arrival_action">Choisir la gare d’arrivée</string>
+    <string name="widget_help_add_action">Ajouter à l’accueil</string>
+    <string name="widget_help_step_departure">Étape 1 sur 3. Touchez le bouton en surbrillance pour choisir votre gare de départ.</string>
+    <string name="widget_help_step_arrival">Étape 2 sur 3. Touchez le bouton en surbrillance pour choisir votre gare d’arrivée.</string>
+    <string name="widget_help_step_different_station">Étape 2 sur 3. Touchez le bouton en surbrillance et choisissez une autre gare d’arrivée.</string>
+    <string name="widget_help_step_add">Étape 3 sur 3. Touchez le bouton en surbrillance en bas de l’écran, puis confirmez.</string>
     <string name="widget_help_next_step">Étape suivante</string>
 
     <string name="config_title">Réglages du widget</string>

@@ -49,7 +49,7 @@
                     android:textStyle="bold"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:text="@string/default_origin"
+                    android:text="@string/config_from"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 
@@ -61,7 +61,7 @@
                     android:textStyle="bold"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:text="@string/default_dest"
+                    android:text="@string/config_to"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 

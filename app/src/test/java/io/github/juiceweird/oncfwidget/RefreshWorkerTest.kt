@@ -18,6 +18,8 @@ import org.junit.Test
 import java.io.IOException
 
 class RefreshWorkerTest {
+    private val fixtureRoute = WidgetConfig.DEFAULT.copy(origin = "250", dest = "237")
+
     @Test
     fun `the official timetable survives a live board failure`() = runBlocking {
         val api = interceptedApi { request ->
@@ -25,7 +27,7 @@ class RefreshWorkerTest {
             else 200 to Fixtures.load("schedule_250_237.json")
         }
 
-        val snapshot = RefreshWorker.fetchPlan(api, WidgetConfig.DEFAULT, casablanca(2026, 12, 20, 16, 0))
+        val snapshot = RefreshWorker.fetchPlan(api, fixtureRoute, casablanca(2026, 12, 20, 16, 0))
 
         assertEquals(FetchState.PARTIAL, snapshot.state)
         assertTrue(snapshot.items.isNotEmpty())
@@ -45,7 +47,7 @@ class RefreshWorkerTest {
             }
         }
 
-        val snapshot = RefreshWorker.fetchPlan(api, WidgetConfig.DEFAULT, casablanca(2026, 12, 20, 22, 30))
+        val snapshot = RefreshWorker.fetchPlan(api, fixtureRoute, casablanca(2026, 12, 20, 22, 30))
 
         assertEquals(FetchState.PARTIAL, snapshot.state)
         assertEquals(listOf("138"), snapshot.items.map { it.train })

@@ -6,8 +6,6 @@
     <string name="widget_description">Live train times with real ONCF delays</string>
 
     <!-- Widget -->
-    <string name="default_origin">Kénitra</string>
-    <string name="default_dest">Salé Ville</string>
     <string name="action_refresh">Refresh</string>
     <string name="action_swap">Swap direction</string>
     <string name="action_settings">Widget settings</string>
@@ -15,6 +13,7 @@
     <string name="delay_short">%1$s · +%2$d min</string>
     <string name="delay_line">était à %1$s · +%2$d min</string>
     <string name="status_loading">Loading…</string>
+    <string name="status_choose_stations">Choose your stations</string>
     <string name="status_refreshing">Refreshing…</string>
     <string name="status_updated">Updated %1$s</string>
     <string name="status_offline">Update failed · updated %1$s</string>
@@ -55,10 +54,13 @@
     <string name="widget_help_home_screen_message">1. Go to your phone’s home screen. Touch and hold an empty space until a menu opens.\n\n2. Tap Widgets and look for ONCF Widget. Tap Add if you see it, or touch and hold the widget to drag it onto the home screen.\n\n3. Choose your two stations and save. Your train times will appear on your home screen.</string>
     <string name="widget_help_choose_stations">Choose my stations</string>
     <string name="widget_help_close">Close</string>
-    <string name="widget_help_step_departure">Step 1 of 3. Tap From and choose the station you leave from.</string>
-    <string name="widget_help_step_arrival">Step 2 of 3. Tap To and choose the station you’re going to.</string>
-    <string name="widget_help_step_different_station">Step 2 of 3. Tap To and choose a station different from your departure station.</string>
-    <string name="widget_help_step_add">Step 3 of 3. Tap Add widget below, then confirm when your phone asks.</string>
+    <string name="widget_help_departure_action">Choose departure station</string>
+    <string name="widget_help_arrival_action">Choose arrival station</string>
+    <string name="widget_help_add_action">Add to home screen</string>
+    <string name="widget_help_step_departure">Step 1 of 3. Tap the highlighted button to choose where you leave from.</string>
+    <string name="widget_help_step_arrival">Step 2 of 3. Tap the highlighted button to choose where you’re going.</string>
+    <string name="widget_help_step_different_station">Step 2 of 3. Tap the highlighted button and choose a different arrival station.</string>
+    <string name="widget_help_step_add">Step 3 of 3. Tap the highlighted button at the bottom, then confirm.</string>
     <string name="widget_help_next_step">Next step</string>
 
     <!-- Widget settings -->

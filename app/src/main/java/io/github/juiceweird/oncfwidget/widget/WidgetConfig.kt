@@ -30,6 +30,8 @@ data class WidgetConfig(
     val opacity: Int = DEFAULT_OPACITY,
     val showTrainDestination: Boolean = false,
 ) {
+    val hasStations: Boolean get() = origin.isNotBlank() && dest.isNotBlank()
+
     fun swapped(): WidgetConfig = copy(origin = dest, dest = origin)
 
     fun toJson(): String = JSONObject().apply {
@@ -58,14 +60,14 @@ data class WidgetConfig(
             return ((clamped - MIN_OPACITY + OPACITY_STEP / 2) / OPACITY_STEP) * OPACITY_STEP + MIN_OPACITY
         }
 
-        /** Kénitra -> Salé Ville with every train type, used for a freshly placed widget. */
-        val DEFAULT = WidgetConfig(origin = "250", dest = "237", brands = ALL_BRANDS, theme = WidgetTheme.LIGHT)
+        /** A fresh widget starts with no stations selected. */
+        val DEFAULT = WidgetConfig(origin = "", dest = "", brands = ALL_BRANDS)
 
-        fun fromJson(text: String): WidgetConfig? = try {
+        fun fromJson(text: String, allowIncomplete: Boolean = false): WidgetConfig? = try {
             val o = JSONObject(text)
             val origin = o.optString("origin").trim()
             val dest = o.optString("dest").trim()
-            if (origin.isEmpty() || dest.isEmpty()) {
+            if (!allowIncomplete && (origin.isEmpty() || dest.isEmpty())) {
                 null
             } else {
                 val arr = o.optJSONArray("brands")

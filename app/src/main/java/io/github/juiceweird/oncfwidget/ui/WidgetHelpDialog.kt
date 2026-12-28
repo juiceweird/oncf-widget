@@ -29,7 +29,7 @@ class WidgetHelpDialog : DialogFragment() {
         } else {
             dialog.setTitle(R.string.widget_help_guide_title)
             if (AppWidgetManager.getInstance(activity).isRequestPinAppWidgetSupported) {
-                dialog.setMessage(getString(R.string.widget_help_guide_message, getString(R.string.config_add_to_home)))
+                dialog.setMessage(getString(R.string.widget_help_guide_message, getString(R.string.widget_help_add_action)))
                     .setNegativeButton(R.string.widget_help_close, null)
                     .setPositiveButton(R.string.widget_help_choose_stations) { _, _ ->
                         activity.addWidget(guided = true)

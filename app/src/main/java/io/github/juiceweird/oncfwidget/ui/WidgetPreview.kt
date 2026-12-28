@@ -63,12 +63,13 @@ internal class WidgetPreview(
             it.origin == config.origin && it.dest == config.dest && (it.fetchedAtMs > 0L || it.state == FetchState.ERROR)
         }?.visibleFor(config.brands)
         val status = when {
+            !config.hasStations -> context.getString(R.string.status_choose_stations) to false
             config.brands.isEmpty() -> context.getString(R.string.error_no_brand) to true
             cached != null -> WidgetViews.statusLine(context, cached, false)
             else -> context.getString(R.string.preview_sample) to false
         }
         val rows = when {
-            config.brands.isEmpty() -> emptyList()
+            !config.hasStations || config.brands.isEmpty() -> emptyList()
             cached != null -> cached.items.ifEmpty { listOf(DepartureItem.message(WidgetViews.emptyMessage(context, cached))) }
             else -> samples(config.brands.toList(), config.dest)
         }

@@ -4,14 +4,14 @@
 
 Choisissez deux gares pour voir les prochains trains directs, les retards signalés et le temps restant avant le départ.
 
-**[Télécharger l’APK signé v1.8](https://github.com/juiceweird/oncf-widget/releases/download/v1.8/oncf-widget-v1.8.apk)** · [Voir la version GitHub](https://github.com/juiceweird/oncf-widget/releases/tag/v1.8)
+**[Télécharger l’APK signé v1.8.1](https://github.com/juiceweird/oncf-widget/releases/download/v1.8.1/oncf-widget-v1.8.1.apk)** · [Voir la version GitHub](https://github.com/juiceweird/oncf-widget/releases/tag/v1.8.1)
 
 <img src="docs/screenshots/home-widget.png" width="300" alt="Widget Android affichant les trains de Kénitra à Salé Ville, leurs horaires et le temps restant avant chaque départ">
 
 ## Installation
 
 1. On **Android 13 or newer**, open the signed APK. If Android asks for permission, allow installs from the browser or file manager you used to open it.
-2. Open **ONCF Widget**, choose your language, and tap **Show me** for the guided setup. Pick your departure and arrival stations, tap **Add widget**, then confirm in Android.
+2. Open **ONCF Widget**, choose your language, and tap **Show me** for the guided setup. Pick your departure and arrival stations, tap **Add to home screen**, then confirm in Android.
 
 Install over v1.4 or later to keep your widgets and settings. For older versions, uninstall the old app first. This clears its saved settings and widgets.
 
@@ -19,7 +19,7 @@ Install over v1.4 or later to keep your widgets and settings. For older versions
 <summary>Installation en français</summary>
 
 1. Sur **Android 13 ou version ultérieure**, téléchargez et ouvrez l’APK signé. Si Android le demande, autorisez l’installation depuis le navigateur ou le gestionnaire de fichiers utilisé.
-2. Ouvrez **ONCF Widget**, choisissez votre langue, puis touchez **Montrez-moi**. Sélectionnez vos gares de départ et d’arrivée, touchez **Ajouter**, puis confirmez sur votre téléphone.
+2. Ouvrez **ONCF Widget**, choisissez votre langue, puis touchez **Montrez-moi**. Sélectionnez vos gares de départ et d’arrivée, touchez **Ajouter à l’accueil**, puis confirmez sur votre téléphone.
 
 Si vous utilisez la version 1.4 ou une version ultérieure, installez la mise à jour par-dessus pour conserver vos widgets et vos réglages. Pour une version plus ancienne, désinstallez-la d’abord. Cette opération efface ses widgets et ses réglages.
 
@@ -32,7 +32,7 @@ Si vous utilisez la version 1.4 ou une version ultérieure, installez la mise à
 - **Step-by-step setup.** The walkthrough highlights the departure station, arrival station, and Add button in order. Reopen it from **Help**. The app supports larger system text and offers French by default, with English available at any time.
 - **Departures stay visible during refresh.** If a request fails, the widget keeps the last available departures and shows the status of the update.
 
-![French first-widget walkthrough with the departure station, arrival station, and Add button highlighted in order](docs/screenshots/widget-walkthrough.png)
+<img src="docs/screenshots/widget-walkthrough.png" width="300" alt="French first-widget walkthrough with both station fields empty and the departure button highlighted">
 
 ## How It Was Made
 

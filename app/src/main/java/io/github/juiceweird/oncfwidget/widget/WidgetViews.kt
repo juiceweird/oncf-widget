@@ -67,23 +67,35 @@ object WidgetViews {
         refreshing: Boolean,
     ) {
         val width = widthDp(context, widgetId)
+        val hasStations = config.hasStations
         val visible = snapshot.visibleFor(config.brands)
         val palette = WidgetPalette.forConfig(context, config, backdrop)
-        val views = header(context, width, config, statusLine(context, visible, refreshing), palette)
+        val status = if (hasStations) statusLine(context, visible, refreshing)
+            else context.getString(R.string.status_choose_stations) to false
+        val views = header(context, width, config, status, palette)
+        val settings = settingsPendingIntent(context, widgetId)
         views.setOnClickPendingIntent(
             R.id.btn_refresh,
-            RefreshReceiver.pendingIntent(context, widgetId, RefreshReceiver.ACTION_REFRESH),
+            if (hasStations) RefreshReceiver.pendingIntent(context, widgetId, RefreshReceiver.ACTION_REFRESH)
+            else settings,
         )
         views.setOnClickPendingIntent(
             R.id.btn_swap,
             RefreshReceiver.pendingIntent(context, widgetId, RefreshReceiver.ACTION_SWAP),
         )
         if (!isCompact(width)) {
-            views.setOnClickPendingIntent(R.id.btn_settings, settingsPendingIntent(context, widgetId))
+            views.setOnClickPendingIntent(R.id.btn_settings, settings)
+            if (!hasStations) views.setViewVisibility(R.id.btn_settings, View.GONE)
         }
-        setProgress(views, context, palette, refreshing)
+        setProgress(views, context, palette, refreshing && hasStations)
+        views.setViewVisibility(R.id.btn_swap, if (hasStations) View.VISIBLE else View.GONE)
+        views.setImageViewResource(R.id.refresh_icon, if (hasStations) R.drawable.ic_refresh else R.drawable.ic_settings)
+        if (!hasStations) {
+            views.setContentDescription(R.id.btn_refresh, context.getString(R.string.action_settings))
+        }
         val renderer = WidgetRows(context, palette, width, config.showTrainDestination)
-        views.setRemoteAdapter(R.id.train_list, renderer.collection(rows(context, visible), emptyList()))
+        val departures = if (hasStations) rows(context, visible) else emptyList()
+        views.setRemoteAdapter(R.id.train_list, renderer.collection(departures, emptyList()))
         AppWidgetManager.getInstance(context).updateAppWidget(widgetId, views)
         WidgetStore(context).saveRenderedBackdrop(widgetId, backdrop)
     }
@@ -106,8 +118,9 @@ object WidgetViews {
         views.setFloat(R.id.widget_bg, "setAlpha", palette.opacity)
         views.setFloat(R.id.widget_contrast, "setAlpha", palette.contrastOpacity)
 
-        views.setTextViewText(R.id.header_origin, catalog.label(config.origin))
-        val destLabel = catalog.label(config.dest)
+        val originLabel = if (config.origin.isEmpty()) context.getString(R.string.config_from) else catalog.label(config.origin)
+        val destLabel = if (config.dest.isEmpty()) context.getString(R.string.config_to) else catalog.label(config.dest)
+        views.setTextViewText(R.id.header_origin, originLabel)
         views.setTextViewText(
             R.id.header_dest,
             if (stacked) context.getString(R.string.route_to, destLabel) else destLabel,

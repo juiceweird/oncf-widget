@@ -13,7 +13,7 @@ class WidgetConfigTest {
 
     @Test
     fun `light glass keeps its opacity when saved or swapped`() {
-        val config = WidgetConfig.DEFAULT.copy(opacity = 20)
+        val config = WidgetConfig.DEFAULT.copy(origin = "250", dest = "237", opacity = 20)
         val restored = WidgetConfig.fromJson(config.toJson())!!
         assertEquals(config, restored)
         assertEquals(WidgetTheme.LIGHT, restored.swapped().theme)
@@ -21,9 +21,10 @@ class WidgetConfigTest {
     }
 
     @Test
-    fun `default is kenitra to sale with every train type`() {
-        assertEquals("250", WidgetConfig.DEFAULT.origin)
-        assertEquals("237", WidgetConfig.DEFAULT.dest)
+    fun `default has no stations and includes every train type`() {
+        assertEquals("", WidgetConfig.DEFAULT.origin)
+        assertEquals("", WidgetConfig.DEFAULT.dest)
+        assertFalse(WidgetConfig.DEFAULT.hasStations)
         assertEquals(setOf(Brand.TNR, Brand.AL_ATLAS, Brand.AL_BORAQ), WidgetConfig.DEFAULT.brands)
         assertEquals(WidgetTheme.LIGHT, WidgetConfig.DEFAULT.theme)
         assertEquals(70, WidgetConfig.DEFAULT.opacity)
@@ -113,5 +114,13 @@ class WidgetConfigTest {
         assertNull(WidgetConfig.fromJson("not json"))
         assertNull(WidgetConfig.fromJson("""{"origin":"","dest":"237"}"""))
         assertNull(WidgetConfig.fromJson("""{"origin":"250"}"""))
+    }
+
+    @Test
+    fun `an incomplete setup draft keeps its selected station and preferences`() {
+        val draft = WidgetConfig.DEFAULT.copy(dest = "237", opacity = 35)
+        val json = draft.toJson()
+        assertEquals(draft, WidgetConfig.fromJson(json, allowIncomplete = true))
+        assertNull(WidgetConfig.fromJson(json))
     }
 }

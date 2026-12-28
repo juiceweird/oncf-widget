@@ -26,8 +26,8 @@ android {
         applicationId = "io.github.juiceweird.oncfwidget"
         minSdk = 33
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.8.1"
     }
 
     signingConfigs {

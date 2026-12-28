@@ -19,7 +19,6 @@ import io.github.juiceweird.oncfwidget.data.FetchState
 import io.github.juiceweird.oncfwidget.data.StationCatalog
 import io.github.juiceweird.oncfwidget.widget.RefreshWorker
 import io.github.juiceweird.oncfwidget.widget.RecheckScheduler
-import io.github.juiceweird.oncfwidget.widget.WidgetConfig
 import io.github.juiceweird.oncfwidget.widget.WidgetStore
 import io.github.juiceweird.oncfwidget.widget.WidgetViews
 
@@ -105,12 +104,13 @@ class MainActivity : LocalizedActivity() {
         val now = System.currentTimeMillis()
 
         for (widgetId in ids) {
-            val config = store.config(widgetId) ?: WidgetConfig.DEFAULT
-            val snapshot = store.snapshot(widgetId)?.visibleFor(config.brands)
+            val config = store.config(widgetId)
+            val snapshot = config?.let { store.snapshot(widgetId)?.visibleFor(it.brands) }
             val card = layoutInflater.inflate(R.layout.item_widget, widgetsContainer, false)
 
-            card.findViewById<TextView>(R.id.widget_route).text =
+            card.findViewById<TextView>(R.id.widget_route).text = if (config != null) {
                 getString(R.string.card_route, catalog.label(config.origin), catalog.label(config.dest))
+            } else getString(R.string.status_choose_stations)
 
             val next = snapshot?.items?.firstOrNull {
                 !it.isDivider && it.kind == DepartureItem.KIND_DEPARTURE
@@ -119,6 +119,7 @@ class MainActivity : LocalizedActivity() {
             val loading = snapshot == null ||
                 (snapshot.fetchedAtMs == 0L && snapshot.state != FetchState.ERROR)
             card.findViewById<TextView>(R.id.widget_next).text = when {
+                config == null -> ""
                 next != null && next.delayed -> getString(R.string.card_next_delayed, next.delayMinutes)
                 next != null -> getString(R.string.card_next)
                 loading -> getString(R.string.card_loading)
@@ -144,7 +145,10 @@ class MainActivity : LocalizedActivity() {
             }
 
             card.findViewById<View>(R.id.btn_card_edit).setOnClickListener { openConfig(widgetId) }
-            card.findViewById<View>(R.id.btn_card_refresh).setOnClickListener { refresh(widgetId) }
+            card.findViewById<View>(R.id.btn_card_refresh).apply {
+                isEnabled = config != null
+                setOnClickListener { refresh(widgetId) }
+            }
             widgetsContainer.addView(card)
         }
     }

@@ -84,7 +84,7 @@ object RefreshWorker {
             return
         }
 
-        val config = store.config(widgetId) ?: WidgetConfig.DEFAULT.also { store.saveConfig(widgetId, it) }
+        val config = store.config(widgetId) ?: return
         val previous = store.snapshot(widgetId)
         val now = System.currentTimeMillis()
         val useBackup = store.useBackupFeed

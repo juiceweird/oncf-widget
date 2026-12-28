@@ -20,8 +20,7 @@ class OncfWidgetProvider : AppWidgetProvider() {
             val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
             // A launcher or package change can discard the service's cached RemoteViews.
             // Restore a complete baseline here so subsequent partial updates have a view to merge into.
-            // Leave an unconfigured widget as a placeholder. The configure activity or pin callback
-            // commits its route and starts the first fetch, so the default route never flashes in.
+            // The configure activity or pin callback saves the chosen route and starts the first fetch.
             WidgetViews.update(context, widgetId, config, snapshot, refreshing = false)
         }
     }

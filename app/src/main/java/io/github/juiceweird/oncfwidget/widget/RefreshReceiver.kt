@@ -17,9 +17,9 @@ class RefreshReceiver : BroadcastReceiver() {
         val widgetId = intent.getIntExtra(EXTRA_WIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         val store = WidgetStore(context)
+        val config = store.config(widgetId) ?: return
         when (intent.action) {
             ACTION_REFRESH -> {
-                val config = store.config(widgetId) ?: WidgetConfig.DEFAULT
                 // Keep the current view untouched while fetching. The completed job publishes
                 // the changed entries and freshness line together.
                 if (!RefreshWorker.enqueue(context, widgetId)) {
@@ -29,15 +29,15 @@ class RefreshReceiver : BroadcastReceiver() {
             }
 
             ACTION_SWAP -> {
-                val config = (store.config(widgetId) ?: WidgetConfig.DEFAULT).swapped()
+                val swapped = config.swapped()
                 RecheckScheduler.cancel(context, widgetId)
-                store.saveConfig(widgetId, config)
+                store.saveConfig(widgetId, swapped)
                 // The old rows belong to the opposite direction, so never leave them on screen.
-                val placeholder = Snapshot(origin = config.origin, dest = config.dest)
+                val placeholder = Snapshot(origin = swapped.origin, dest = swapped.dest)
                 store.saveSnapshot(widgetId, placeholder)
-                WidgetViews.update(context, widgetId, config, placeholder, refreshing = true)
+                WidgetViews.update(context, widgetId, swapped, placeholder, refreshing = true)
                 if (!RefreshWorker.enqueue(context, widgetId)) {
-                    WidgetViews.finishRefresh(context, widgetId, config, placeholder, placeholder)
+                    WidgetViews.finishRefresh(context, widgetId, swapped, placeholder, placeholder)
                 }
             }
 
