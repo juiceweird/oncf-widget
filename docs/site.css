@@ -1,13 +1,11 @@
 :root {
     color-scheme: dark;
-    --ink: #101414;
-    --panel: #161d1c;
-    --line: #303735;
-    --text: #faf2e7;
-    --muted: #c4beb2;
-    --accent: #ffba92;
-    --serif: "Instrument Serif", Georgia, serif;
-    --sans: "DM Sans", system-ui, sans-serif;
+    --background: #161616;
+    --text: #f5f2ef;
+    --muted: #c7c0ba;
+    --border: #353230;
+    --accent: #ffb897;
+    --accent-hover: #ffd1bb;
 }
 
 * {
@@ -20,9 +18,9 @@ html {
 
 body {
     margin: 0;
-    background: var(--ink);
+    background: var(--background);
     color: var(--text);
-    font: 1rem/1.55 var(--sans);
+    font: 1rem/1.55 system-ui, sans-serif;
 }
 
 a {
@@ -30,17 +28,17 @@ a {
     text-decoration: none;
 }
 
+a:hover {
+    color: var(--accent);
+}
+
 a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 5px;
 }
 
-a:hover {
-    color: var(--accent);
-}
-
 .shell {
-    width: min(100% - 5rem, 76rem);
+    width: min(100% - 3rem, 60rem);
     margin-inline: auto;
 }
 
@@ -49,232 +47,140 @@ a:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.25rem;
+    gap: 1rem;
 }
 
 .site-header {
-    min-height: 5rem;
-    border-bottom: 1px solid var(--line);
+    min-height: 4.5rem;
+    border-bottom: 1px solid var(--border);
 }
 
-.wordmark {
-    display: inline-flex;
-    align-items: center;
-    gap: .75rem;
-    font-weight: 700;
-    letter-spacing: -.035em;
+.project-name {
+    font-weight: 650;
+    letter-spacing: -.025em;
 }
 
-.rail-mark {
-    display: grid;
-    place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border: 1px solid #705443;
-    border-radius: .55rem;
-    color: var(--accent);
-    background: #24201b;
-}
-
-.rail-mark::before {
-    content: "";
-    inline-size: .73rem;
-    block-size: .95rem;
-    border-inline: 2px solid currentColor;
-    background: repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 5px);
-    transform: skewX(-16deg);
-}
-
-.site-nav,
-.hero-actions {
+.site-header nav {
     display: flex;
-    align-items: center;
-    gap: clamp(1rem, 3vw, 2rem);
-}
-
-.site-nav {
+    gap: clamp(.8rem, 3vw, 1.6rem);
     color: var(--muted);
     font-size: .9rem;
-    font-weight: 600;
 }
 
-.site-nav a,
-.site-footer a,
-.release-link {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    padding-block: .55rem;
+.site-header a,
+.site-footer a {
+    padding-block: .65rem;
 }
 
-.hero {
+.overview {
     display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
     align-items: center;
-    gap: clamp(2rem, 5vw, 5rem);
-    padding-block: clamp(3.5rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem);
+    gap: clamp(2rem, 8vw, 6rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
 }
 
-.hero h1 {
+.project h1 {
+    margin: 0 0 .75rem;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    line-height: 1.05;
+    letter-spacing: -.055em;
+}
+
+.subtitle {
+    max-width: 27rem;
     margin: 0;
-    font: 400 clamp(4rem, 7vw, 6.8rem)/.92 var(--serif);
-    letter-spacing: -.035em;
+    color: var(--text);
+    font-size: clamp(1.16rem, 2.2vw, 1.45rem);
+    line-height: 1.4;
 }
 
-.hero h1 em {
-    display: block;
-    color: var(--accent);
-}
-
-.hero-description {
-    max-width: 28rem;
-    margin: 1.65rem 0 1.8rem;
+.description {
+    max-width: 27rem;
+    margin: .8rem 0 1.5rem;
     color: var(--muted);
-    font-size: clamp(1rem, 1.55vw, 1.2rem);
-}
-
-.hero-actions {
-    flex-wrap: wrap;
-    gap: .7rem 1.25rem;
 }
 
 .download {
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.4rem;
-    min-height: 3.15rem;
-    padding: .65rem 1.05rem .65rem 1.2rem;
-    border-radius: .7rem;
+    gap: 1rem;
+    min-height: 2.85rem;
+    padding: .55rem .95rem;
+    border-radius: .5rem;
     background: var(--accent);
-    color: #241711;
-    font-weight: 700;
-    transition: background-color 150ms ease;
+    color: #2b1a13;
+    font-weight: 650;
 }
 
 .download:hover {
-    background: #ffd2b6;
-    color: #241711;
+    background: var(--accent-hover);
+    color: #2b1a13;
 }
 
 .download span {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     line-height: 1;
 }
 
-.release-link,
-.compatibility,
-.widget-figure figcaption {
+.release,
+.preview figcaption {
+    margin: .65rem 0 0;
     color: var(--muted);
-    font-size: .85rem;
+    font-size: .83rem;
 }
 
-.release-link {
-    font-weight: 600;
+.release a {
+    text-decoration: underline;
+    text-underline-offset: .18em;
 }
 
-.compatibility {
-    margin: .85rem 0 0;
-}
-
-.widget-figure {
+.preview {
     margin: 0;
 }
 
-.widget-stage {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    align-items: center;
-    min-height: 22rem;
-    aspect-ratio: 1.27;
-    overflow: hidden;
-    border: 1px solid #424845;
-    border-radius: 1.35rem;
-    background: radial-gradient(ellipse at 80% 70%, #584034, #192a2b 65%, #10191b);
-}
-
-.widget-stage::after {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(90deg, #0c1417a8, #0c141712 77%);
-    content: "";
-}
-
-.station-photo {
-    position: absolute;
-    z-index: -2;
-    inset: 0;
+.preview img {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 64% center;
-}
-
-.widget-shot {
-    width: clamp(14rem, 48%, 20rem);
     height: auto;
-    margin-inline-start: 8%;
-    border: 1px solid #ffffff3a;
     border-radius: 10% / 8.25%;
-    box-shadow: 0 1.5rem 3.5rem #0009;
-}
-
-.widget-figure figcaption {
-    margin-top: .85rem;
 }
 
 .installation {
-    display: grid;
-    grid-template-columns: minmax(0, .85fr) minmax(0, 2fr);
-    align-items: start;
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-    padding: clamp(1.4rem, 3.5vw, 2.7rem);
-    border: 1px solid var(--line);
-    border-radius: 1.15rem;
-    background: var(--panel);
-    scroll-margin-top: 1.25rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--border);
 }
 
 .installation h2 {
-    margin: -.15em 0 .3rem;
-    font: 400 clamp(2.4rem, 4vw, 3.3rem)/1.05 var(--serif);
+    margin: 0 0 .65rem;
+    font-size: 1.4rem;
+    letter-spacing: -.03em;
 }
 
-.installation p {
-    margin: 0;
-    color: var(--muted);
-    font-size: .9rem;
-}
-
-.steps {
+.installation ol {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.45rem;
+    gap: .35rem;
     margin: 0;
     padding-inline-start: 1.25rem;
+    color: var(--muted);
 }
 
-.steps li::marker {
+.installation li {
+    padding-inline-start: .15rem;
+}
+
+.installation li::marker {
     color: var(--accent);
-    font-weight: 700;
 }
 
-.steps h3 {
-    margin: 0 0 .45rem;
-    color: var(--text);
-    font-size: .97rem;
-    line-height: 1.3;
-}
-
-.steps strong {
+.installation strong {
     color: var(--text);
     font-weight: 600;
 }
 
 .site-footer {
-    padding-block: 1.5rem 2rem;
+    padding-block: .55rem 1rem;
     color: var(--muted);
     font-size: .85rem;
 }
@@ -283,81 +189,27 @@ a:hover {
     margin: 0;
 }
 
-@media (max-width: 900px) {
-    .shell {
-        width: min(100% - 3rem, 42rem);
-    }
-
-    .hero {
-        grid-template-columns: 1fr;
-    }
-
-    .hero h1 {
-        font-size: clamp(3.8rem, 11vw, 6.4rem);
-    }
-
-    .widget-stage {
-        min-height: 0;
-    }
-
-    .installation {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 520px) {
+@media (max-width: 650px) {
     .shell {
         width: calc(100% - 2rem);
     }
 
     .site-header {
         min-height: 4rem;
-        gap: .8rem;
     }
 
-    .wordmark {
-        gap: .45rem;
-    }
-
-    .site-nav {
-        gap: .75rem;
-        font-size: .8rem;
-    }
-
-    .hero {
-        padding-top: 2.85rem;
-    }
-
-    .hero h1 {
-        font-size: clamp(3.25rem, 12vw, 4.5rem);
-    }
-
-    .widget-stage {
-        border-radius: .9rem;
-    }
-
-    .widget-shot {
-        width: 53%;
-    }
-
-    .steps {
+    .overview {
         grid-template-columns: 1fr;
-        gap: 1rem;
+        gap: 1.65rem;
     }
 
-    .site-footer {
-        align-items: start;
-        gap: .5rem .75rem;
-        flex-wrap: wrap;
+    .preview {
+        width: min(100%, 17rem);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
-    }
-
-    .download {
-        transition: none;
     }
 }
