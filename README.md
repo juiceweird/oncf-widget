@@ -2,7 +2,7 @@
 
 **Les prochains trains sur l’écran d’accueil Android.**
 
-Choisissez deux gares pour voir les prochains trains directs, les retards signalés et le temps restant avant le départ. J’ai créé ce widget indépendant en parallèle de mes études en mécatronique à l’ENSA de Kénitra, avec l’aide de Codex et d’OpenCode.
+Choisissez deux gares pour voir les prochains trains directs, les retards signalés et le temps restant avant le départ.
 
 **[Télécharger l’APK signé v1.8](https://github.com/juiceweird/oncf-widget/releases/download/v1.8/oncf-widget-v1.8.apk)** · [Voir la version GitHub](https://github.com/juiceweird/oncf-widget/releases/tag/v1.8)
 
