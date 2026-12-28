@@ -4,7 +4,7 @@
 
 Choisissez deux gares pour voir les prochains trains directs, les retards signalés et le temps restant avant le départ.
 
-**[Télécharger l’APK signé v1.8.1](https://github.com/juiceweird/oncf-widget/releases/download/v1.8.1/oncf-widget-v1.8.1.apk)** · [Voir la version GitHub](https://github.com/juiceweird/oncf-widget/releases/tag/v1.8.1)
+**[Voir le site](https://juiceweird.github.io/oncf-widget/)** · [Télécharger l’APK signé v1.8.1](https://github.com/juiceweird/oncf-widget/releases/download/v1.8.1/oncf-widget-v1.8.1.apk) · [Voir la version GitHub](https://github.com/juiceweird/oncf-widget/releases/tag/v1.8.1)
 
 <img src="docs/screenshots/home-widget.png" width="300" alt="Widget Android affichant les trains de Kénitra à Salé Ville, leurs horaires et le temps restant avant chaque départ">
 
