@@ -20,8 +20,7 @@ class RefreshReceiver : BroadcastReceiver() {
         val config = store.config(widgetId) ?: return
         when (intent.action) {
             ACTION_REFRESH -> {
-                // Keep the current view untouched while fetching. The completed job publishes
-                // the changed entries and freshness line together.
+                // The worker updates progress separately from the departure list.
                 if (!RefreshWorker.enqueue(context, widgetId)) {
                     val snapshot = store.snapshot(widgetId) ?: Snapshot(origin = config.origin, dest = config.dest)
                     WidgetViews.finishRefresh(context, widgetId, config, snapshot, snapshot)
@@ -35,7 +34,7 @@ class RefreshReceiver : BroadcastReceiver() {
                 // The old rows belong to the opposite direction, so never leave them on screen.
                 val placeholder = Snapshot(origin = swapped.origin, dest = swapped.dest)
                 store.saveSnapshot(widgetId, placeholder)
-                WidgetViews.update(context, widgetId, swapped, placeholder, refreshing = true)
+                WidgetViews.update(context, widgetId, swapped, placeholder)
                 if (!RefreshWorker.enqueue(context, widgetId)) {
                     WidgetViews.finishRefresh(context, widgetId, swapped, placeholder, placeholder)
                 }

@@ -52,10 +52,9 @@ object WidgetViews {
         widgetId: Int,
         config: WidgetConfig,
         snapshot: Snapshot,
-        refreshing: Boolean = false,
     ) {
         val backdrop = WidgetPalette.wallpaperColor(context)
-        publish(context, widgetId, config, snapshot, backdrop, refreshing)
+        publish(context, widgetId, config, snapshot, backdrop)
     }
 
     private fun publish(
@@ -64,13 +63,13 @@ object WidgetViews {
         config: WidgetConfig,
         snapshot: Snapshot,
         backdrop: Int,
-        refreshing: Boolean,
     ) {
         val width = widthDp(context, widgetId)
         val hasStations = config.hasStations
+        val phase = RefreshWorker.phase(widgetId).takeIf { hasStations }
         val visible = snapshot.visibleFor(config.brands)
         val palette = WidgetPalette.forConfig(context, config, backdrop)
-        val status = if (hasStations) statusLine(context, visible, refreshing)
+        val status = if (hasStations) statusForPhase(context, visible, phase)
             else context.getString(R.string.status_choose_stations) to false
         val views = header(context, width, config, status, palette)
         val settings = settingsPendingIntent(context, widgetId)
@@ -87,7 +86,7 @@ object WidgetViews {
             views.setOnClickPendingIntent(R.id.btn_settings, settings)
             if (!hasStations) views.setViewVisibility(R.id.btn_settings, View.GONE)
         }
-        setProgress(views, context, palette, refreshing && hasStations)
+        setProgress(views, context, palette, phase == RefreshPhase.FETCHING)
         views.setViewVisibility(R.id.btn_swap, if (hasStations) View.VISIBLE else View.GONE)
         views.setImageViewResource(R.id.refresh_icon, if (hasStations) R.drawable.ic_refresh else R.drawable.ic_settings)
         if (!hasStations) {
@@ -146,9 +145,7 @@ object WidgetViews {
             views.setViewLayoutWidth(R.id.btn_swap, if (compact) 32f else 40f, TypedValue.COMPLEX_UNIT_DIP)
         }
 
-        val (status, warning) = statusLine
-        views.setTextViewText(R.id.header_status, status)
-        views.setTextColor(R.id.header_status, if (warning) palette.amber else palette.textSecondary)
+        setStatus(views, palette, statusLine)
 
         views.setContentDescription(R.id.btn_refresh, context.getString(R.string.action_refresh))
         views.setContentDescription(R.id.btn_swap, context.getString(R.string.action_swap))
@@ -180,6 +177,34 @@ object WidgetViews {
         views.setContentDescription(R.id.btn_refresh, context.getString(description))
     }
 
+    private fun setStatus(views: RemoteViews, palette: WidgetPalette, status: Pair<String, Boolean>) {
+        views.setTextViewText(R.id.header_status, status.first)
+        views.setTextColor(R.id.header_status, if (status.second) palette.amber else palette.textSecondary)
+    }
+
+    private fun statusForPhase(context: Context, snapshot: Snapshot, phase: RefreshPhase?): Pair<String, Boolean> =
+        when (phase) {
+            RefreshPhase.QUEUED -> context.getString(R.string.status_refresh_queued) to false
+            RefreshPhase.FETCHING -> context.getString(R.string.status_refreshing) to false
+            null -> statusLine(context, snapshot)
+        }
+
+    /** Update the arrow and its status without touching the departure list or its scroll position. */
+    internal fun updateRefreshStatus(
+        context: Context,
+        widgetId: Int,
+        config: WidgetConfig,
+        snapshot: Snapshot,
+        phase: RefreshPhase?,
+    ) {
+        val backdrop = WidgetStore(context).renderedBackdrop(widgetId) ?: WidgetPalette.wallpaperColor(context)
+        val palette = WidgetPalette.forConfig(context, config, backdrop)
+        val views = patch(context, widthDp(context, widgetId))
+        setProgress(views, context, palette, phase == RefreshPhase.FETCHING)
+        setStatus(views, palette, statusForPhase(context, snapshot.visibleFor(config.brands), phase))
+        AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(widgetId, views)
+    }
+
     fun finishRefresh(context: Context, widgetId: Int, config: WidgetConfig, previous: Snapshot?, snapshot: Snapshot) {
         val backdrop = WidgetPalette.wallpaperColor(context)
         val palette = WidgetPalette.forConfig(context, config, backdrop)
@@ -188,7 +213,7 @@ object WidgetViews {
             WidgetPalette.forConfig(context, config, renderedBackdrop) != palette
         ) {
             // Update the scrim, header and every row together when the wallpaper affects contrast.
-            publish(context, widgetId, config, snapshot, backdrop, refreshing = false)
+            publish(context, widgetId, config, snapshot, backdrop)
             return
         }
 
@@ -196,9 +221,7 @@ object WidgetViews {
         val views = patch(context, width)
         setProgress(views, context, palette, false)
         val visible = snapshot.visibleFor(config.brands)
-        val status = statusLine(context, visible, false)
-        views.setTextViewText(R.id.header_status, status.first)
-        views.setTextColor(R.id.header_status, if (status.second) palette.amber else palette.textSecondary)
+        setStatus(views, palette, statusLine(context, visible))
         val before = rows(context, previous?.visibleFor(config.brands))
         val after = rows(context, visible)
         if (rowsChanged(before, after, config.showTrainDestination)) {
@@ -221,17 +244,17 @@ object WidgetViews {
         )
     }
 
-    /** The small line under the station names: freshness, progress or failure (second = warning). */
-    fun statusLine(context: Context, snapshot: Snapshot, refreshing: Boolean): Pair<String, Boolean> {
+    /** The small line under the station names after a fetch (second = warning). */
+    fun statusLine(context: Context, snapshot: Snapshot): Pair<String, Boolean> {
         val updated = formatUpdated(context, snapshot.fetchedAtMs)
         val hasData = snapshot.items.any { it.kind == DepartureItem.KIND_DEPARTURE }
         return when {
-            refreshing ->
-                context.getString(R.string.status_refreshing) to false
             snapshot.state == FetchState.ERROR && hasData && updated.isNotEmpty() ->
                 context.getString(R.string.status_offline, updated) to true
             snapshot.state == FetchState.ERROR ->
                 context.getString(R.string.status_error) to true
+            snapshot.delaysUnavailable ->
+                context.getString(R.string.status_delays_unavailable) to true
             snapshot.state == FetchState.PARTIAL ->
                 context.getString(R.string.status_partial) to true
             updated.isNotEmpty() ->

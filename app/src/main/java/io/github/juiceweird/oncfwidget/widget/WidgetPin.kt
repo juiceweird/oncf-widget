@@ -45,7 +45,7 @@ class WidgetPinReceiver : BroadcastReceiver() {
         val snapshot = Snapshot(origin = config.origin, dest = config.dest)
         store.saveConfig(widgetId, config)
         store.saveSnapshot(widgetId, snapshot)
-        WidgetViews.update(context, widgetId, config, snapshot, refreshing = true)
+        WidgetViews.update(context, widgetId, config, snapshot)
         RefreshWorker.enqueue(context, widgetId)
     }
 }

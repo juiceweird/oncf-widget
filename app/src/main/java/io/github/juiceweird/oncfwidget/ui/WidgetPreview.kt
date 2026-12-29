@@ -65,7 +65,7 @@ internal class WidgetPreview(
         val status = when {
             !config.hasStations -> context.getString(R.string.status_choose_stations) to false
             config.brands.isEmpty() -> context.getString(R.string.error_no_brand) to true
-            cached != null -> WidgetViews.statusLine(context, cached, false)
+            cached != null -> WidgetViews.statusLine(context, cached)
             else -> context.getString(R.string.preview_sample) to false
         }
         val rows = when {

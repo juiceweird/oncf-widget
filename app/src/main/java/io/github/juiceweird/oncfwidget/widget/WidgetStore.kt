@@ -3,6 +3,8 @@ package io.github.juiceweird.oncfwidget.widget
 import android.content.Context
 import io.github.juiceweird.oncfwidget.data.Snapshot
 import io.github.juiceweird.oncfwidget.data.SnapshotJson
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Persists widget settings, offline snapshots and the shared backup feed preference. */
 class WidgetStore(context: Context) {
@@ -27,6 +29,11 @@ class WidgetStore(context: Context) {
 
     fun saveSnapshot(widgetId: Int, snapshot: Snapshot) {
         prefs.edit().putString(snapshotKey(widgetId), SnapshotJson.toJson(snapshot)).apply()
+    }
+
+    /** Wait for outstanding apply() writes without overwriting any newer route or snapshot. */
+    suspend fun awaitPendingWrites() = withContext(Dispatchers.IO) {
+        prefs.edit().commit()
     }
 
     fun renderedBackdrop(widgetId: Int): Int? =

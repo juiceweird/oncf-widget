@@ -15,9 +15,11 @@
     <string name="status_loading">Loading…</string>
     <string name="status_choose_stations">Choose your stations</string>
     <string name="status_refreshing">Refreshing…</string>
+    <string name="status_refresh_queued">Waiting to refresh…</string>
     <string name="status_updated">Updated %1$s</string>
     <string name="status_offline">Update failed · updated %1$s</string>
     <string name="status_partial">Some train information is unavailable</string>
+    <string name="status_delays_unavailable">Delays unconfirmed</string>
     <string name="empty_partial">No departures available · try refreshing</string>
     <string name="status_error">Couldn\'t reach ONCF</string>
     <string name="empty_loading">Loading trains…</string>

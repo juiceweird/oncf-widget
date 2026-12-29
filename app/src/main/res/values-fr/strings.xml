@@ -14,9 +14,11 @@
     <string name="status_loading">Chargement…</string>
     <string name="status_choose_stations">Choisissez vos gares</string>
     <string name="status_refreshing">Actualisation…</string>
+    <string name="status_refresh_queued">Actualisation en attente…</string>
     <string name="status_updated">Mis à jour à %1$s</string>
     <string name="status_offline">Échec · dernière mise à jour à %1$s</string>
     <string name="status_partial">Informations sur les trains incomplètes</string>
+    <string name="status_delays_unavailable">Retards non vérifiés</string>
     <string name="empty_partial">Aucun départ disponible · essayez d’actualiser</string>
     <string name="status_error">ONCF est injoignable</string>
     <string name="empty_loading">Chargement des trains…</string>

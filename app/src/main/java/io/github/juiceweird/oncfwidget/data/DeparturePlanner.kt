@@ -109,9 +109,22 @@ object DeparturePlanner {
         tomorrowLegs: List<Leg> = emptyList(),
         board: List<BoardEntry>,
         allowed: Set<Brand>,
+        previousItems: List<DepartureItem> = emptyList(),
     ): List<DepartureItem> {
         val boardTrains = board.map { it.train }.toSet()
-        val today = upcoming(candidates(todayLegs, board, zone, allowed), nowMs, boardTrains)
+        // A missing board row is not confirmation that a delayed train is back on time.
+        // Use the exact service only, before filtering past trains and sorting by departure.
+        val known = previousItems.filter { it.delayed && it.train !in boardTrains }
+            .associateBy { it.train to it.scheduledMs }
+        val current = candidates(todayLegs, board, zone, allowed).map { candidate ->
+            val last = known[candidate.train to candidate.scheduledMs] ?: return@map candidate
+            candidate.copy(
+                expectedMs = last.expectedMs,
+                delayMinutes = last.delayMinutes,
+                delayLevel = last.delayLevel,
+            )
+        }
+        val today = upcoming(current, nowMs, boardTrains)
         val items = ArrayList<DepartureItem>()
         today.take(limit).forEach { items.add(toItem(it, zone)) }
         if (items.size < limit && tomorrowLegs.isNotEmpty()) {

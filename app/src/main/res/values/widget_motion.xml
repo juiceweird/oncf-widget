@@ -5,8 +5,10 @@
         <item name="android:layout_height">match_parent</item>
         <item name="android:importantForAccessibility">no</item>
         <item name="android:indeterminate">true</item>
+        <item name="android:indeterminateOnly">true</item>
         <item name="android:indeterminateDrawable">@drawable/refresh_rotation</item>
         <item name="android:indeterminateDuration">850</item>
+        <item name="android:indeterminateBehavior">repeat</item>
         <item name="android:interpolator">@android:anim/linear_interpolator</item>
         <item name="android:visibility">gone</item>
     </style>

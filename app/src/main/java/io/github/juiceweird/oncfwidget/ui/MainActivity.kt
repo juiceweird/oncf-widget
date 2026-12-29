@@ -136,6 +136,8 @@ class MainActivity : LocalizedActivity() {
             val autoCheck = RecheckScheduler.triggerAt(snapshot, now)
                 ?.let { WidgetViews.formatUpdated(this, it, now) }
             card.findViewById<TextView>(R.id.widget_updated).text = when {
+                snapshot?.delaysUnavailable == true && snapshot.state == FetchState.PARTIAL ->
+                    getString(R.string.status_delays_unavailable)
                 snapshot?.state == FetchState.PARTIAL && next != null -> getString(R.string.status_partial)
                 updated.isNotEmpty() && autoCheck != null ->
                     getString(R.string.card_updated_auto, updated, autoCheck)

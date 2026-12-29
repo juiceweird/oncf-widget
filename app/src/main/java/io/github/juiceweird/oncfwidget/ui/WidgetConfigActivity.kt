@@ -332,7 +332,7 @@ class WidgetConfigActivity : LocalizedActivity() {
             // Only the glass changed: repaint in place, no network call needed.
             WidgetViews.update(this, widgetId, newConfig, snapshot)
         } else {
-            WidgetViews.update(this, widgetId, newConfig, snapshot, refreshing = true)
+            WidgetViews.update(this, widgetId, newConfig, snapshot)
             RefreshWorker.enqueue(this, widgetId)
         }
         // The launcher needs RESULT_OK to keep a widget placed for the first time; harmless otherwise.

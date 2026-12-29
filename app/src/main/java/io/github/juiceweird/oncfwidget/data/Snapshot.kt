@@ -46,6 +46,7 @@ data class Snapshot(
     val message: String? = null,
     val origin: String = "",
     val dest: String = "",
+    val delaysUnavailable: Boolean = false,
 ) {
     /** Keeps cached trains available while applying the widget's current brand filters. */
     fun visibleFor(brands: Set<Brand>): Snapshot {
@@ -77,6 +78,7 @@ object SnapshotJson {
         put("fetchedAtMs", s.fetchedAtMs)
         put("origin", s.origin)
         put("dest", s.dest)
+        put("delaysUnavailable", s.delaysUnavailable)
         if (s.message != null) put("message", s.message)
         put("items", JSONArray().apply {
             s.items.forEach { i ->
@@ -134,6 +136,7 @@ object SnapshotJson {
             message = if (o.has("message") && !o.isNull("message")) o.optString("message") else null,
             origin = o.optString("origin"),
             dest = o.optString("dest"),
+            delaysUnavailable = o.optBoolean("delaysUnavailable", false),
         )
     } catch (e: Exception) {
         null

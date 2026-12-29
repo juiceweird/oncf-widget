@@ -1,17 +1,23 @@
 package io.github.juiceweird.oncfwidget.data
 
+import android.net.Network
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.Dns
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okhttp3.dnsoverhttps.DnsOverHttps
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
+import java.net.InetAddress
+import java.net.UnknownHostException
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -29,14 +35,16 @@ class OncfApi(
     private val hosts: List<String> = listOf(ORIGIN),
     private val client: OkHttpClient = sharedClient,
 ) {
+    internal val backupEnabled get() = COMMUNITY_BACKUP in hosts
+
     suspend fun schedule(origin: String, dest: String, date: LocalDate): String =
-        post("/mobile/schedule", scheduleBody(origin, dest, date).toString())
+        post("/mobile/schedule", scheduleBody(origin, dest, date).toString(), "departurePath")
 
     suspend fun departingTrains(station: String): String =
-        post("/mobile/DepartingTrains", JSONObject().put("codeGare", station).toString())
+        post("/mobile/DepartingTrains", JSONObject().put("codeGare", station).toString(), "trains")
 
-    private suspend fun post(path: String, body: String): String {
-        var failure: IOException? = null
+    private suspend fun post(path: String, body: String, entries: String): String {
+        var failure: Exception? = null
         for (host in hosts) {
             val request = Request.Builder()
                 .url(host.trimEnd('/') + path)
@@ -45,18 +53,28 @@ class OncfApi(
                 .header("Referer", "$ORIGIN/recherche-horaires")
                 .post(body.toRequestBody(JSON))
                 .build()
-            try {
+            val error = try {
                 val response = client.awaitResponse(request)
                 // A host can return a webpage with HTTP 200 instead of the expected JSON.
-                if (JSONObject(response).optJSONObject("head") == null) {
+                val envelope = JSONObject(response)
+                if (envelope.optJSONObject("head") == null) {
                     throw IOException("Unexpected train data response")
+                }
+                ScheduleParser.checkEnvelope(envelope)
+                if (envelope.optJSONObject("body")?.optJSONArray(entries) == null) {
+                    throw IOException("Missing $entries in train data")
                 }
                 return response
             } catch (e: IOException) {
-                failure = e
+                e
             } catch (e: JSONException) {
-                failure = IOException("Train data response was not JSON", e)
+                IOException("Train data response was not JSON", e)
+            } catch (e: OncfApiException) {
+                e
             }
+            val firstFailure = failure
+            if (firstFailure == null) failure = error
+            else firstFailure.addSuppressed(error)
         }
         throw failure ?: IOException("No train data host was configured")
     }
@@ -73,7 +91,14 @@ class OncfApi(
                 try {
                     val text = response.use { r ->
                         if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
-                        r.body?.string() ?: throw IOException("ONCF sent an empty response")
+                        val body = r.body ?: throw IOException("ONCF sent an empty response")
+                        val source = body.source()
+                        // Stop at the first chunk of a captive portal or a rejected HTML page.
+                        if (source.request(1) && source.buffer[0].toInt() == '<'.code) {
+                            throw IOException("Train data response was HTML")
+                        }
+                        if (source.request(MAX_RESPONSE_BYTES + 1)) throw IOException("Train data too large")
+                        body.string()
                     }
                     if (cont.isActive) cont.resume(text)
                 } catch (e: Exception) {
@@ -87,6 +112,7 @@ class OncfApi(
         const val ORIGIN = "https://www.oncf-voyages.ma"
         const val COMMUNITY_BACKUP = "https://shortora.duckdns.org/oncf"
 
+        private const val MAX_RESPONSE_BYTES = 512 * 1024L
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
         /** Shared by every call in the process: keeps connections alive and avoids extra threads. */
@@ -95,8 +121,49 @@ class OncfApi(
                 .connectTimeout(8, TimeUnit.SECONDS)
                 .readTimeout(12, TimeUnit.SECONDS)
                 .callTimeout(20, TimeUnit.SECONDS)
+                .followRedirects(false)
                 .retryOnConnectionFailure(true)
                 .build()
+        }
+
+        private data class Connection(
+            val network: Network,
+            val useBackupDns: Boolean,
+            val client: OkHttpClient,
+        )
+        private var lastConnection: Connection? = null
+
+        /** Reuse open HTTPS connections only while the scheduler's network and DNS policy match. */
+        @Synchronized
+        internal fun onNetwork(hosts: List<String>, network: Network?, allowBackupDns: Boolean): OncfApi {
+            if (network == null) return OncfApi(hosts)
+            val useBackupDns = allowBackupDns && COMMUNITY_BACKUP in hosts
+            val previous = lastConnection
+            if (previous != null && previous.network == network && previous.useBackupDns == useBackupDns) {
+                return OncfApi(hosts, previous.client)
+            }
+            val client = networkClient(network, useBackupDns)
+            lastConnection = Connection(network, useBackupDns, client)
+            return OncfApi(hosts, client)
+        }
+
+        private fun networkClient(network: Network, useBackupDns: Boolean): OkHttpClient {
+            val networkDns = object : Dns {
+                override fun lookup(hostname: String): List<InetAddress> = network.getAllByName(hostname).toList()
+            }
+            val transport = sharedClient.newBuilder()
+                .socketFactory(network.socketFactory)
+                .dns(networkDns)
+                .build()
+            if (!useBackupDns) return transport
+
+            val encryptedDns = DnsOverHttps.Builder()
+                .client(transport.newBuilder().callTimeout(5, TimeUnit.SECONDS).build())
+                .url("https://dns.google/dns-query".toHttpUrl())
+                .bootstrapDnsHosts(InetAddress.getByAddress(byteArrayOf(8, 8, 8, 8)), InetAddress.getByName("2001:4860:4860::8888"))
+                .build()
+            val backupHost = COMMUNITY_BACKUP.toHttpUrl().host
+            return transport.newBuilder().dns(BackupFeedDns(networkDns, encryptedDns, backupHost)).build()
         }
 
         /**
@@ -130,6 +197,38 @@ class OncfApi(
             put("codeTiers", "")
             put("iTravel", false)
             put("isActive", false)
+        }
+    }
+}
+
+/** Share successful fallback lookups briefly, without pinning a failed lookup to the network. */
+internal class BackupFeedDns(
+    private val system: Dns,
+    private val encrypted: Dns,
+    private val backupHost: String,
+    private val nanoTime: () -> Long = System::nanoTime,
+) : Dns {
+    private var answer: List<InetAddress>? = null
+    private var resolvedAt = 0L
+
+    @Synchronized
+    private fun backupAnswer(): List<InetAddress> {
+        answer?.let { if (nanoTime() - resolvedAt < TimeUnit.SECONDS.toNanos(30)) return it }
+        return encrypted.lookup(backupHost).also {
+            resolvedAt = nanoTime()
+            answer = it
+        }
+    }
+
+    override fun lookup(hostname: String): List<InetAddress> = try {
+        system.lookup(hostname)
+    } catch (original: UnknownHostException) {
+        if (hostname != backupHost) throw original
+        try {
+            backupAnswer()
+        } catch (fallbackError: Exception) {
+            original.addSuppressed(fallbackError)
+            throw original
         }
     }
 }
